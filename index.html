@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ModMode — 4Runner bay</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛻</text></svg>">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#101418;color:#eef2f5;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#app{position:fixed;inset:0}canvas{display:block;touch-action:none}
+header{position:fixed;top:0;left:0;right:0;padding:14px 16px;pointer-events:none;background:linear-gradient(#000a,transparent)}
+h1{margin:0;font-size:24px;letter-spacing:.02em}header p{margin:2px 0 0;color:#c7d0d8;font-size:13px}
+#bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:#171d23ee;border:1px solid #ffffff22;border-radius:18px;padding:10px;backdrop-filter:blur(8px)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0}
+label{font-size:12px;color:#aeb9c2;width:52px}
+button{flex:1;min-width:74px;padding:12px 8px;border-radius:12px;border:1px solid #ffffff2a;background:#232c35;color:#eef2f5;font-size:15px}
+button.on{background:#f59e0b;color:#171207;border-color:#f59e0b;font-weight:700}
+#credit{font-size:11px;color:#93a1ad;margin-top:6px;line-height:1.4}
+#credit a{color:#c7d0d8}
+#status{position:fixed;top:76px;left:16px;font-size:13px;color:#ffd58a}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head><body>
+<div id="app"></div>
+<header><h1>ModMode</h1><p>Your 4Runner, in the bay — drag to orbit, pinch to zoom.</p></header>
+<div id="status">Loading truck…</div>
+<div id="bar">
+ <div class="row"><label>Wheels</label><button id="wStock">Stock</button><button id="wSketch" class="on">Sketchfab Offroad</button></div>
+ <div class="row"><label>Tires</label><button data-tire="265">265</button><button data-tire="275">275</button><button data-tire="285" class="on">285</button></div>
+ <div class="row"><label>Build</label><button id="lift">+2″ lift</button><button id="lightbar">Light bar</button><button id="paint">Red paint</button></div>
+ <div id="credit">Wheel: “Offroad Truck Wheel” by andersonfo, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, via <a href="https://sketchfab.com/3d-models/offroad-truck-wheel-6ebc61a1e30a4472ae456e8153d0fc82">Sketchfab</a> (rescaled to tire size). Truck shell: ModMode generated prototype from photos. Parts shown are visual previews, not fitment guarantees.</div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const app=document.getElementById('app'), status=document.getElementById('status');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+app.appendChild(renderer.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x101418);
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,0.1,100);
+camera.position.set(5.4,2.2,5.6);
+if(innerWidth<innerHeight) camera.position.multiplyScalar(1.55); // fit truck on portrait phones
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,0.85,0); controls.enableDamping=true; controls.maxPolarAngle=Math.PI*0.52; controls.minDistance=3; controls.maxDistance=14;
+scene.add(new THREE.HemisphereLight(0xffffff,0x2a3138,0.7));
+const sun=new THREE.DirectionalLight(0xffffff,2.2); sun.position.set(4,7,3); scene.add(sun);
+// floor + parking lines
+const floor=new THREE.Mesh(new THREE.CircleGeometry(5.2,64),new THREE.MeshStandardMaterial({color:0x1b222a,roughness:0.95}));
+floor.rotation.x=-Math.PI/2; scene.add(floor);
+const lineMat=new THREE.MeshBasicMaterial({color:0x3b82f6});
+for(const x of[-1.25,1.25]){const l=new THREE.Mesh(new THREE.PlaneGeometry(0.06,5.6),lineMat);l.rotation.x=-Math.PI/2;l.position.set(x,0.005,0);scene.add(l);}
+
+const truck=new THREE.Group(); scene.add(truck);          // lifts
+const wheelsGroup=new THREE.Group(); scene.add(wheelsGroup); // stays on ground
+let stockWheels=[], centers=[], sketchWheels=[], paintMats=[];
+let tire=285, useSketch=true, lifted=false;
+const TIRE_OD={265:0.802,275:0.817,285:0.831};
+
+function fitSketch(){
+  for(const w of sketchWheels){
+    const od=TIRE_OD[tire];
+    w.scale.set(tire/1000/0.453, od/1.206, od/1.206); // axle X width, diameter Y/Z
+    w.position.y=od/2;
+  }
+}
+function refresh(){
+  for(const n of stockWheels) n.visible=!useSketch;
+  for(const w of sketchWheels) w.visible=useSketch;
+  fitSketch();
+  truck.position.y=lifted?0.051:0;
+  document.getElementById('wStock').classList.toggle('on',!useSketch);
+  document.getElementById('wSketch').classList.toggle('on',useSketch);
+  document.querySelectorAll('[data-tire]').forEach(b=>b.classList.toggle('on',+b.dataset.tire===tire));
+  document.getElementById('lift').classList.toggle('on',lifted);
+}
+
+const loader=new GLTFLoader();
+loader.load('assets/eye-pick.glb',g=>{
+  const model=g.scene; truck.add(model);
+  model.traverse(o=>{
+    if(o.name&&/^wheel_/.test(o.name)) stockWheels.push(o);
+    if(o.name&&/_tire$/.test(o.name)){
+      const box=new THREE.Box3().setFromObject(o), c=box.getCenter(new THREE.Vector3());
+      centers.push(c);
+    }
+    // paintable panels: clone shared material, skip glasshouse
+    if(o.isMesh&&o.name&&o.name!=='glasshouse'&&!/^(wheel_|brake|arch_)/.test(o.name)){
+      o.material=o.material.clone(); paintMats.push(o.material);
+    }
+  });
+  for(const o of stockWheels) wheelsGroup.attach(o); // stay grounded under lift
+  status.textContent='Loading wheels…';
+  loader.load('assets/offroad-wheel.glb',wg=>{
+    for(const c of centers){
+      const holder=new THREE.Group();
+      const w=wg.scene.clone(true);
+      // center the wheel geometry on holder origin; rim face is +X in source
+      const box=new THREE.Box3().setFromObject(w), ctr=box.getCenter(new THREE.Vector3());
+      w.position.sub(ctr); holder.add(w);
+      holder.position.set(c.x,0,c.z);
+      if(c.x<0) holder.rotation.y=Math.PI; // rim face outward both sides
+      wheelsGroup.add(holder); sketchWheels.push(holder);
+    }
+    status.textContent='';
+    refresh();
+  },undefined,e=>{status.textContent='Wheel failed to load';console.error(e);});
+},undefined,e=>{status.textContent='Truck failed to load';console.error(e);});
+
+// light bar (authored preview part, roof-mounted)
+const lightbar=new THREE.Group();
+const barBody=new THREE.Mesh(new THREE.BoxGeometry(1.07,0.09,0.09),new THREE.MeshStandardMaterial({color:0x111417,roughness:0.5,metalness:0.6}));
+lightbar.add(barBody);
+const lens=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.055,0.012),new THREE.MeshStandardMaterial({color:0xfff2c4,emissive:0xffdf8a,emissiveIntensity:1.6}));
+lens.position.z=0.05; lightbar.add(lens);
+for(const x of[-0.45,0.45]){const leg=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.12,0.05),barBody.material);leg.position.set(x,-0.09,0);lightbar.add(leg);}
+lightbar.position.set(0,1.94,0.55); lightbar.visible=false; truck.add(lightbar);
+
+document.getElementById('wStock').onclick=()=>{useSketch=false;refresh();};
+document.getElementById('wSketch').onclick=()=>{useSketch=true;refresh();};
+document.querySelectorAll('[data-tire]').forEach(b=>b.onclick=()=>{tire=+b.dataset.tire;refresh();});
+document.getElementById('lift').onclick=()=>{lifted=!lifted;refresh();};
+document.getElementById('lightbar').onclick=e=>{lightbar.visible=!lightbar.visible;e.target.classList.toggle('on',lightbar.visible);};
+let red=false;
+document.getElementById('paint').onclick=e=>{red=!red;for(const m of paintMats)if(m.color)m.color.set(red?0xb91c1c:0xffffff);e.target.classList.toggle('on',red);};
+
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera);});
+</script></body></html>
