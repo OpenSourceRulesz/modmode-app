@@ -20,6 +20,11 @@ button small{display:block;font-size:11px;color:#c7d0d8}
 .swatch{width:46px;height:46px;border-radius:50%;padding:0;border:2px solid #ffffff44}
 .swatch.on{border-color:#fff;outline:2px solid #2f6fb2}
 #credit,#note{font-size:12px;color:#93a1ad;line-height:1.5;margin-top:8px}
+.paint-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.paint-tools input[type=color]{width:52px;height:46px;border:1px solid #ffffff2a;border-radius:12px;background:#232c35;padding:4px;cursor:pointer}
+.paint-tools input[type=text]{width:118px;padding:11px;border-radius:12px;border:1px solid #ffffff2a;background:#232c35;color:#eef2f5;font-size:15px;text-transform:uppercase}
+#paintcode{font-size:13px;color:#ffd58a}
+.finishrow{margin-top:8px}
 a{color:#7db8e8}
 #quote{position:fixed;left:0;right:0;bottom:0;background:#171d23f2;border-top:1px solid #ffffff22;padding:10px 16px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(8px);z-index:5}
 #quote .tot{display:flex;justify-content:space-between;font-size:18px;font-weight:700}
@@ -36,11 +41,18 @@ footer{font-size:12px;color:#93a1ad;line-height:1.6;border-top:1px solid #ffffff
 <main>
 <h2>Vehicle</h2><div class="row" id="models"></div><div id="credit"></div>
 <h2>Paint</h2><div class="row" id="paints"></div>
+<div class="row finishrow" id="finishes" aria-label="Paint finish"></div>
+<div class="paint-tools">
+<input type="color" id="colorwheel" value="#ffcc00" aria-label="Custom paint color wheel">
+<input type="text" id="hexinput" value="#FFCC00" maxlength="7" spellcheck="false" aria-label="Paint hex code">
+<button id="copyhex">Copy paint code</button>
+<span id="paintcode"></span>
+</div>
 <h2>Bumper</h2><div class="row" id="bumpers"></div>
 <h2>Roof rack</h2><div class="row" id="racks"></div>
 <h2>Wheels &amp; tires</h2><div class="row" id="wheels"></div>
 <h2>Grille &amp; skid</h2><div class="row" id="extras"></div>
-<div id="note">Parts fit the “Ours · eye pick” model in this prototype. Fitment is visual-only — not a guarantee, and nothing here is orderable yet.</div>
+<div id="note">Parts socket-fit every vehicle above (scaled and seated per model, best-effort). Fitment is visual-only — not a guarantee, and nothing here is orderable yet. Paint code is the hex + finish to order by.</div>
 <footer>
 <strong>Credits.</strong> Sketchfab models are CC BY 4.0 — full manifest with authors, sources and changes:
 <a href="assets/sketchfab/CREDITS.md">assets/sketchfab/CREDITS.md</a> ·
@@ -124,7 +136,7 @@ const MODELS=[
   credit:'“Toyota 4Runner 2011” by Nieve5677, CC BY 4.0 via Sketchfab.'},
  {id:'mk4',label:'Mk4 4Runner stock',url:'assets/sketchfab/toyota-4runner-mk4-stock.glb',len:4.80,
   credit:'“Toyota 4Runner Mk4 Stock” by Pitstop 3D, CC BY 4.0 via Sketchfab.'},
- {id:'tacoma',label:'Tacoma TRD',url:'assets/sketchfab/toyota-tacoma-trd.glb',len:5.39,
+ {id:'tacoma',label:'Tacoma TRD',url:'assets/sketchfab/toyota-tacoma-trd.glb',len:5.39,front:-1,
   credit:'“Toyota Tacoma TRD” by LagzDesign, CC BY 4.0 via Sketchfab.'},
  {id:'mk1',label:'1986 4Runner Mk1',url:'assets/sketchfab/1986-4runner-mk1.glb',len:4.72,
   credit:'“Toyota 4Runner (Mk1) 1986” by Nieve5677, CC BY 4.0 via Sketchfab.'},
@@ -151,14 +163,15 @@ const PARTS={
   {id:'gary',label:'Offroad SUV wheel',sub:'Gary J.A. Lowell · CC BY',url:'assets/sketchfab/offroad-suv-wheel.glb',price:1520,labor:160}],
  extras:[{id:'grille',label:'TRD-style heritage grille',price:420,labor:120,toggle:true},
   {id:'skid',label:'Stamped skid plate',price:380,labor:110,toggle:true}]};
-const state={model:'ours',paint:null,bumper:'stock',rack:'none',wheels:'stock',grille:false,skid:false};
+const FINISHES=[['gloss','Gloss'],['metallic','Metallic'],['pearl','Pearl'],['matte','Matte']];
+const state={model:'ours',paint:null,paintName:'Original',finish:'gloss',bumper:'stock',rack:'none',wheels:'stock',grille:false,skid:false};
 try{Object.assign(state,JSON.parse(localStorage.getItem('modmode-public')||'{}'));}catch(e){}
 const save=()=>{try{localStorage.setItem('modmode-public',JSON.stringify(state));}catch(e){}};
 
 const loader=new GLTFLoader();
 const truckGroup=new THREE.Group(),partsGroup=new THREE.Group();
 scene.add(truckGroup,partsGroup);
-let currentModel=null,stockWheelNodes=[],wheelCenters=null,bodyMats=[];
+let currentModel=null,stockWheelNodes=[],wheelCenters=null,wheelDia=0.802,modelBox=null,bodyMats=[];
 const cache={};
 /* Some Sketchfab exports stamp transmission=1 on every material (Mk2) or ship
    alpha-0 helper geometry (2015 edge lines) that writes depth and occludes the
@@ -193,10 +206,46 @@ function collectBodyMats(root){const seen=new Set(),all=[];
  const named=all.filter(m=>/carpaint|main_paint|magnetic.*metallic|^body$/i.test(m.name||''));
  bodyMats=named.length?named:all.filter(m=>
   !/glass|tire|tyre|chrome|light|lens|black|interior|rim|brake|arch|plate|mirror|matte|under|gum|plastic|dark/i.test(m.name||''));
+ /* upgrade paint materials to MeshPhysicalMaterial so metallic/pearl/matte
+    finishes (clearcoat, iridescence) actually render */
+ const upgraded=new Map();
+ root.traverse(o=>{if(!o.isMesh)return;
+  const swap=m=>{if(!m||!bodyMats.includes(m))return m;
+   if(!upgraded.has(m)){const phys=new THREE.MeshPhysicalMaterial({
+     color:m.color?m.color.clone():0xffffff,map:m.map||null,
+     roughness:m.roughness??0.5,metalness:m.metalness??0,
+     normalMap:m.normalMap||null,aoMap:m.aoMap||null,
+     emissive:m.emissive?m.emissive.clone():0x000000,emissiveMap:m.emissiveMap||null,
+     transparent:!!m.transparent,opacity:m.opacity??1,side:m.side,
+     alphaMap:m.alphaMap||null,vertexColors:!!m.vertexColors,flatShading:!!m.flatShading,
+     envMapIntensity:m.envMapIntensity??1});
+     phys.name=m.name;
+     phys.userData.origColor=(m.userData.origColor||m.color).clone();
+     upgraded.set(m,phys);}
+   return upgraded.get(m);};
+  o.material=Array.isArray(o.material)?o.material.map(swap):swap(o.material);});
+ bodyMats=[...upgraded.values()];
  for(const m of bodyMats)
   if(m.color&&!m.userData.origColor)m.userData.origColor=m.color.clone();}
-function applyPaint(){for(const m of bodyMats){if(!m.color)continue;
-  if(state.paint)m.color.set(state.paint);else if(m.userData.origColor)m.color.copy(m.userData.origColor);}}
+const FINISH_PROPS={
+ gloss:{metalness:0.08,roughness:0.26,clearcoat:1,clearcoatRoughness:0.08,iridescence:0,envMapIntensity:1.1},
+ metallic:{metalness:0.88,roughness:0.34,clearcoat:0.7,clearcoatRoughness:0.18,iridescence:0,envMapIntensity:1.45},
+ pearl:{metalness:0.32,roughness:0.2,clearcoat:1,clearcoatRoughness:0.06,iridescence:0.65,iridescenceIOR:1.3,envMapIntensity:1.3},
+ matte:{metalness:0.0,roughness:0.72,clearcoat:0,clearcoatRoughness:0.6,iridescence:0,envMapIntensity:1.0}};
+function applyPaint(){const f=FINISH_PROPS[state.finish]||FINISH_PROPS.gloss;
+ for(const m of bodyMats){if(!m.color)continue;
+  if(state.paint)m.color.set(state.paint);else if(m.userData.origColor)m.color.copy(m.userData.origColor);
+  Object.assign(m,f);m.needsUpdate=true;}
+ updatePaintCode();}
+function paintCodeText(){const hex=(state.paint||'#original').toUpperCase();
+ const finish=(FINISHES.find(x=>x[0]===state.finish)||[])[1]||'Gloss';
+ return 'Paint code: '+(state.paint?hex:'Original color')+' · '+finish+
+   (state.paintName&&state.paintName!=='Custom'?' · '+state.paintName:'');}
+function updatePaintCode(){const el=document.getElementById('paintcode');
+ if(el)el.textContent=paintCodeText();
+ const hi=document.getElementById('hexinput'),cw=document.getElementById('colorwheel');
+ if(state.paint){if(hi&&document.activeElement!==hi)hi.value=state.paint.toUpperCase();
+  if(cw)cw.value=state.paint;}}
 
 let modelToken=0;
 async function showModel(id){const def=MODELS.find(m=>m.id===id);state.model=id;save();markButtons();
@@ -209,21 +258,47 @@ async function showModel(id){const def=MODELS.find(m=>m.id===id);state.model=id;
   if(token!==modelToken)return; /* a newer tap superseded this load */
   truckGroup.clear();stockWheelNodes=[];wheelCenters=null;
   const wrap=normalize(obj,def.len,'z');truckGroup.add(wrap);currentModel=wrap;
-  wrap.traverse(o=>{if(o.name&&/^wheel_/.test(o.name))stockWheelNodes.push(o);});
-  if(stockWheelNodes.length){wheelCenters=stockWheelNodes.map(o=>{
-    const c=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());return c;});}
+  modelBox=new THREE.Box3().setFromObject(wrap);
+  /* stock wheels = meshes named/materialed tire/rim/brake/wheel, any model */
+  const tireMeshes=[];
+  wrap.traverse(o=>{if(!o.isMesh)return;
+   const mats=[].concat(o.material).map(m=>m&&m.name||'').join(' ');
+   if(/tire|tyre|rim|brakedisk|wheel_/i.test((o.name||'')+' '+mats)){
+     stockWheelNodes.push(o);tireMeshes.push(o);}});
+  /* wheel centers: cluster single-wheel tire meshes; merged all-4 tire
+     meshes (2015/Mk4/Mk2) derive centers from their bounding box */
+  const singles=[];
+  for(const o of tireMeshes){const bb=new THREE.Box3().setFromObject(o),
+     sz=bb.getSize(new THREE.Vector3()),c=bb.getCenter(new THREE.Vector3());
+   if(sz.y>0.55&&sz.y<0.98&&Math.abs(sz.y-sz.z)<0.12&&sz.x<0.46&&Math.abs(c.x)>0.45)
+     singles.push({c,dia:sz.y});}
+  const clusters=[];
+  for(const s of singles){if(!clusters.some(k=>Math.abs(k.c.x-s.c.x)<0.15&&Math.abs(k.c.z-s.c.z)<0.15))
+    clusters.push(s);}
+  if(clusters.length>=4){wheelCenters=clusters.slice(0,4).map(k=>k.c);
+   wheelDia=clusters[0].dia;}
+  else{let merged=null;
+   for(const o of tireMeshes){const bb=new THREE.Box3().setFromObject(o),
+      sz=bb.getSize(new THREE.Vector3());
+    if(sz.y>0.55&&sz.y<0.98&&sz.z>2&&(!merged||sz.z>merged.sz.z))merged={bb,sz};}
+   if(merged){const{bb,sz}=merged;wheelDia=sz.y;
+    const cx=Math.max(0.6,bb.max.x-0.15),cz1=bb.min.z+sz.y/2,cz2=bb.max.z-sz.y/2;
+    wheelCenters=[[-cx,sz.y/2,cz1],[cx,sz.y/2,cz1],[-cx,sz.y/2,cz2],[cx,sz.y/2,cz2]]
+      .map(a=>new THREE.Vector3(...a));}}
   collectBodyMats(wrap);applyPaint();
-  pointsHold=false;statusEl.textContent=def.label+(def.parts?' — pick parts below':' — parts fit the Ours model');
+  pointsHold=false;statusEl.textContent=def.label+' — pick parts & paint below';
   refreshParts();
- }catch(e){if(token!==modelToken)return;
+ }catch(e){console.error(e);if(token!==modelToken)return;
   statusEl.textContent='Could not load '+def.label+' — check connection and retry.';
   pointsHold=false;}}
 function partDef(cat,id){return PARTS[cat].find(p=>p.id===id);}
 async function refreshParts(){partsGroup.clear();
  const def=MODELS.find(m=>m.id===state.model);
- const show=!!def.parts;partsGroup.visible=show;
- for(const o of stockWheelNodes)o.visible=!(show&&state.wheels!=='stock');
- if(!show){updateQuote();return;}
+ const front=def.front||1;
+ const size=modelBox?modelBox.getSize(new THREE.Vector3()):new THREE.Vector3(1.92,1.82,def.len);
+ const W=size.x,H=size.y,L=size.z,bodyW=Math.min(W,2.05);
+ partsGroup.visible=true;
+ for(const o of stockWheelNodes)o.visible=state.wheels==='stock';
  const jobs=[];
  /* ARB/rack exports have no base color (render white); powder-coat them dark */
  const powderCoat=o=>o.traverse(m=>{if(!m.isMesh)return;
@@ -231,21 +306,25 @@ async function refreshParts(){partsGroup.clear();
      if(mat&&mat.color&&!mat.map&&mat.color.r>0.9&&mat.color.g>0.9&&mat.color.b>0.9){
        mat.color.set(0x23282e);mat.roughness=0.55;mat.metalness=0.35;}});
  const bumper=partDef('bumper',state.bumper);
- if(bumper.url)jobs.push(loadGLB(bumper.url).then(o=>{powderCoat(o);const w=normalize(o,1.92,'x');
-   w.position.set(0,0.18,2.28);partsGroup.add(w);}).catch(()=>{}));
+ if(bumper.url)jobs.push(loadGLB(bumper.url).then(o=>{powderCoat(o);
+   const w=normalize(o,bodyW*0.94,'x');
+   if(front<0)w.rotation.y=Math.PI;
+   w.position.set(0,0.1,front*(L/2-0.22));partsGroup.add(w);}).catch(()=>{}));
  const rack=partDef('rack',state.rack);
- if(rack.url)jobs.push(loadGLB(rack.url).then(o=>{powderCoat(o);const w=normalize(o,2.5,'z');
-   w.position.set(0,1.84,-0.15);partsGroup.add(w);}).catch(()=>{}));
+ if(rack.url)jobs.push(loadGLB(rack.url).then(o=>{powderCoat(o);
+   const pickup=L>5.1;
+   const w=normalize(o,pickup?L*0.32:L*0.47,'z');
+   w.position.set(0,H-0.05,pickup?front*L*0.24:-front*L*0.04);partsGroup.add(w);}).catch(()=>{}));
  const wheels=partDef('wheels',state.wheels);
  if(wheels.url)jobs.push(loadGLB(wheels.url).then(o=>{
    const centers=wheelCenters&&wheelCenters.length===4?wheelCenters:
      [[-0.82,0.4,1.4],[0.82,0.4,1.4],[-0.82,0.4,-1.4],[0.82,0.4,-1.4]]
      .map(a=>new THREE.Vector3(...a));
    for(const c of centers){const w=o.clone(true);
-     const box=new THREE.Box3().setFromObject(w),size=box.getSize(new THREE.Vector3());
-     const dims=[size.x,size.y,size.z],axle=dims.indexOf(Math.min(...dims));
+     const box=new THREE.Box3().setFromObject(w),sz=box.getSize(new THREE.Vector3());
+     const dims=[sz.x,sz.y,sz.z],axle=dims.indexOf(Math.min(...dims));
      if(axle===1)w.rotation.z=Math.PI/2;else if(axle===2)w.rotation.y=Math.PI/2;
-     const dia=Math.max(size.x,size.y,size.z),s=0.802/dia;w.scale.setScalar(s);
+     const dia=Math.max(sz.x,sz.y,sz.z),sc=(wheelDia*1.02)/dia;w.scale.setScalar(sc);
      const holder=new THREE.Group();holder.add(w);
      const b2=new THREE.Box3().setFromObject(holder),c2=b2.getCenter(new THREE.Vector3());
      w.position.sub(c2);holder.position.copy(c);
@@ -260,19 +339,20 @@ async function refreshParts(){partsGroup.clear();
        const px=x+10*Math.cos(a),py=y+10*Math.sin(a);k?cx.lineTo(px,py):cx.moveTo(px,py);}
      cx.closePath();cx.stroke();}
    const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
-   const upper=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.26,0.05),
+   const upper=new THREE.Mesh(new THREE.BoxGeometry(bodyW*0.52,H*0.12,0.05),
      new THREE.MeshStandardMaterial({map:tex,roughness:0.7}));
-   upper.position.set(0,1.08,2.40);g.add(upper);
-   const lower=new THREE.Mesh(new THREE.BoxGeometry(1.3,0.42,0.05),
+   upper.position.set(0,H*0.56,0);g.add(upper);
+   const lower=new THREE.Mesh(new THREE.BoxGeometry(bodyW*0.58,H*0.19,0.05),
      new THREE.MeshStandardMaterial({color:0x14171b,roughness:0.85}));
-   lower.position.set(0,0.62,2.42);lower.rotation.x=0.18;g.add(lower);
+   lower.position.set(0,H*0.33,0.02);lower.rotation.x=0.18;g.add(lower);
    for(let i=-1;i<=1;i++){const dot=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.035,0.02),
      new THREE.MeshStandardMaterial({color:0x3a2a10,emissive:0xff9a1e,emissiveIntensity:1.6}));
-     dot.position.set(i*0.22,1.24,2.42);g.add(dot);}
-   partsGroup.add(g);}
- if(state.skid){const skid=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.04,1.15),
+     dot.position.set(i*bodyW*0.1,H*0.645,0.02);g.add(dot);}
+   if(front<0)g.rotation.y=Math.PI;
+   g.position.set(0,0,front*(L/2-0.03));partsGroup.add(g);}
+ if(state.skid){const skid=new THREE.Mesh(new THREE.BoxGeometry(bodyW*0.5,0.04,L*0.24),
    new THREE.MeshStandardMaterial({color:0xb9c0c7,metalness:0.85,roughness:0.35}));
-   skid.position.set(0,0.22,1.95);skid.rotation.x=-0.42;partsGroup.add(skid);}
+   skid.position.set(0,0.2,front*(L/2-L*0.1));skid.rotation.x=-front*0.42;partsGroup.add(skid);}
  await Promise.all(jobs);updateQuote();}
 function money(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function updateQuote(){const lines=[];let parts=0,labor=0;
@@ -284,9 +364,10 @@ function updateQuote(){const lines=[];let parts=0,labor=0;
  if(state.grille)add('Heritage grille',partDef('extras','grille'));
  if(state.skid)add('Skid plate',partDef('extras','skid'));
  const tax=(parts+labor)*0.075,total=parts+labor+tax;
- document.getElementById('qitems').innerHTML=lines.length?
+ const paintLine=paintCodeText()+' (order paint by this code)';
+ document.getElementById('qitems').innerHTML=(lines.length?
    lines.join('<br>')+'<br>Tax (7.5%) — '+money(tax)+' · visual-only fitment, not orderable yet':
-   'Stock — no parts added yet.';
+   'Stock — no parts added yet.')+'<br>'+paintLine;
  document.getElementById('qtotal').textContent=money(total);}
 
 /* ---- UI ---- */
@@ -298,8 +379,24 @@ for(const m of MODELS){const b=btn(m.label,null,()=>showModel(m.id));
 for(const[name,hex]of PAINTS){const b=document.createElement('button');
  b.className='swatch';b.title=name;b.setAttribute('aria-label',name+' paint');
  b.style.background=hex||'linear-gradient(135deg,#fff 50%,#999 50%)';
- b.onclick=()=>{state.paint=hex;save();applyPaint();markButtons();};
+ b.onclick=()=>{state.paint=hex;state.paintName=name;save();applyPaint();markButtons();updateQuote();};
  paintBtns[name]=b;document.getElementById('paints').appendChild(b);}
+const finishBtns={};
+for(const[id,label]of FINISHES){const b=btn(label,null,
+  ()=>{state.finish=id;save();applyPaint();markButtons();updateQuote();});
+ finishBtns[id]=b;document.getElementById('finishes').appendChild(b);}
+function setCustomPaint(hex){if(!/^#[0-9a-fA-F]{6}$/.test(hex))return false;
+ state.paint=hex.toLowerCase();state.paintName='Custom';save();applyPaint();markButtons();updateQuote();return true;}
+document.getElementById('colorwheel').addEventListener('input',e=>setCustomPaint(e.target.value));
+document.getElementById('hexinput').addEventListener('change',e=>{
+ let v=e.target.value.trim();if(v&&v[0]!=='#')v='#'+v;
+ if(!setCustomPaint(v)){e.target.value=state.paint?state.paint.toUpperCase():'#FFCC00';
+  document.getElementById('paintcode').textContent='Use a hex code like #FFCC00';}});
+document.getElementById('copyhex').onclick=async e=>{
+ const txt=paintCodeText();
+ try{await navigator.clipboard.writeText(txt);e.target.textContent='Copied ✓';}
+ catch(_){e.target.textContent=txt;}
+ setTimeout(()=>e.target.textContent='Copy paint code',1600);};
 const PART_ROWS={bumper:'bumpers',rack:'racks',wheels:'wheels'};
 for(const cat of['bumper','rack','wheels'])for(const p of PARTS[cat]){
  const b=btn(p.label,p.sub||(p.price?money(p.price):null),
@@ -312,11 +409,12 @@ function markButtons(){
  for(const[id,b]of Object.entries(modelBtns))b.classList.toggle('on',state.model===id);
  for(const[name,b]of Object.entries(paintBtns))
    b.classList.toggle('on',(PAINTS.find(p=>p[0]===name)[1]||null)===(state.paint||null));
+ for(const[id,b]of Object.entries(finishBtns))b.classList.toggle('on',state.finish===id);
  for(const[key,b]of Object.entries(partBtns)){const[cat,id]=key.split(':');
    b.classList.toggle('on',cat==='extras'?!!state[id]:state[cat]===id);}}
 markButtons();updateQuote();
 const wantModel=new URLSearchParams(location.search).get('model');
 showModel(MODELS.some(m=>m.id===wantModel)?wantModel:
   MODELS.some(m=>m.id===state.model)?state.model:'ours');
-window.__modmode={state,showModel,scene,camera,truckGroup,points,renderer,THREE,MODELS};
+window.__modmode={state,showModel,refreshParts,applyPaint,scene,camera,truckGroup,partsGroup,points,renderer,THREE,MODELS};
 </script></body></html>
