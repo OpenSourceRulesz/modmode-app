@@ -221,8 +221,7 @@ body.home-open #views,body.home-open #vehiclechip{visibility:hidden}
 <div class="home-main"><div class="home-inner">
 <div class="home-eyebrow"><span class="rule"></span><span>The custom truck garage</span></div>
 <h1 class="home-head">See your truck,<br><em>modded</em> — before<br>you spend a dollar.</h1>
-<p class="home-sub">Pick your <b>4Runner, Tacoma or Wrangler</b> — or scan your own. Swap paint,
-wheels, lift, bumpers, racks and camp gear in real 3D, then share the exact build with one link.</p>
+<p class="home-sub">Pick your <b>truck, tuner or classic</b> — or scan your own. Off-road armor and camp gear for trucks, wings and stance for tuners, chrome and whitewalls for classics — live in 3D, shareable with one link.</p>
 <div class="home-cta">
 <button id="cta-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Search for your car</button>
 <button id="cta-scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan your car</button>
@@ -232,9 +231,12 @@ wheels, lift, bumpers, racks and camp gear in real 3D, then share the exact buil
 <button data-q="4runner">Toyota 4Runner<b>8</b></button>
 <button data-q="tacoma">Toyota Tacoma<b>2</b></button>
 <button data-q="jeep">Jeep Wrangler<b>1</b></button>
+<button data-q="bronco">Ford Bronco<b>1</b></button>
+<button data-q="supra">Tuner &amp; sports<b>2</b></button>
+<button data-q="porsche">Classic<b>1</b></button>
 </div></div>
 </div></div>
-<div class="home-foot"><span>11 vehicles</span><span class="dot"></span><span>40+ mods</span>
+<div class="home-foot"><span>15 vehicles</span><span class="dot"></span><span>70+ mods</span>
 <span class="dot"></span><span>Free</span><span class="dot"></span><span>No sign-up</span>
 <span class="home-live">Live 3D bay — <span id="home-vehicle">loading…</span></span></div>
 </div>
@@ -255,9 +257,7 @@ if(location.search){document.getElementById('home').hidden=true;document.body.cl
 </section>
 <aside id="panel" aria-label="Customization controls">
 <div class="panel-head"><strong>Customize</strong><span class="wip">WIP</span><span id="buildcount"></span></div>
-<nav id="catnav" aria-label="Mod categories">
-<button data-go="sec-vehicle">Vehicle</button><button data-go="sec-paint">Paint</button><button data-go="sec-wheels">Wheels</button><button data-go="sec-armor">Armor</button><button data-go="sec-roof">Roof &amp; camp</button><button data-go="sec-lights">Lights</button><button data-go="sec-style">Style</button>
-</nav>
+<nav id="catnav" aria-label="Mod categories"></nav>
 
 <section class="card" id="sec-scan" hidden><h2>Scan your car</h2>
 <ol class="scan-steps">
@@ -274,6 +274,11 @@ if(location.search){document.getElementById('home').hidden=true;document.body.cl
 <div class="group-label">Toyota 4Runner</div><div class="grid2" id="models4"></div>
 <div class="group-label">Toyota Tacoma</div><div class="grid2" id="modelsTac"></div>
 <div class="group-label">Jeep</div><div class="grid2" id="modelsJeep"></div>
+<div class="group-label">Ford</div><div class="grid2" id="modelsFord"></div>
+<div class="group-label">Tuner &amp; sports</div><div class="grid2" id="modelsTuner"></div>
+<div class="group-label">Classic</div><div class="grid2" id="modelsClassic"></div>
+<div class="group-label">Trucks</div><div class="grid2" id="modelsTrucks"></div>
+<div class="group-label">SUVs</div><div class="grid2" id="modelsSuv"></div>
 <div id="credit"></div></section>
 
 <section class="card" id="sec-paint"><h2>Paint &amp; finish</h2><div class="row" id="paints"></div>
@@ -286,25 +291,46 @@ if(location.search){document.getElementById('home').hidden=true;document.body.cl
 
 <section class="card" id="sec-wheels"><h2>Wheels &amp; tires</h2><div class="grid2" id="wheels"></div>
 <div class="group-label">Tire size</div><div class="row" id="tires"></div>
-<div class="group-label">Lift</div><div class="row" id="lifts"></div></section>
+<div data-types="offroad"><div class="group-label">Lift</div><div class="row" id="lifts"></div></div></section>
 
-<section class="card" id="sec-armor"><h2>Armor &amp; recovery</h2>
+<section class="card" id="sec-armor" data-types="offroad"><h2>Armor &amp; recovery</h2>
 <div class="group-label">Front bumper</div><div class="grid2" id="bumpers"></div>
 <div class="group-label">Grille</div><div class="row" id="grilles"></div>
 <div class="group-label">Skid plate</div><div class="row" id="skids"></div>
 <div class="group-label">Side protection</div><div class="row" id="sliders"></div>
 <div class="group-label">Recovery &amp; intake</div><div class="row" id="recovery"></div></section>
 
-<section class="card" id="sec-roof"><h2>Roof &amp; camp</h2>
+<section class="card" id="sec-roof" data-types="offroad"><h2>Roof &amp; camp</h2>
 <div class="group-label">Roof rack</div><div class="grid2" id="racks"></div>
 <div class="group-label">Camp setup</div><div class="grid2" id="camp"></div></section>
 
-<section class="card" id="sec-lights"><h2>Lights</h2><div class="grid2" id="lights"></div></section>
+<section class="card" id="sec-lights" data-types="offroad"><h2>Lights</h2><div class="grid2" id="lights"></div></section>
+
+<section class="card" id="sec-aero" data-types="tuner"><h2>Aero</h2>
+<div class="group-label">Rear wing / spoiler</div><div class="grid2" id="wings"></div>
+<div class="group-label">Front splitter</div><div class="row" id="splitters"></div>
+<div class="group-label">Side skirts</div><div class="row" id="skirts"></div>
+<div class="group-label">Rear diffuser</div><div class="row" id="diffusers"></div>
+<div class="group-label">Widebody</div><div class="row" id="widebodys"></div></section>
+
+<section class="card" id="sec-stance" data-types="tuner classic"><h2>Stance</h2>
+<div class="group-label">Lowering coilovers</div><div class="row" id="drops"></div>
+<div class="group-label">Camber</div><div class="row" id="cambers"></div></section>
+
+<section class="card" id="sec-perf" data-types="tuner"><h2>Performance look</h2>
+<div class="group-label">Hood</div><div class="row" id="hoods"></div>
+<div class="group-label">Exhaust</div><div class="grid2" id="exhausts"></div>
+<div class="group-label">More</div><div class="row" id="perftoggles"></div></section>
+
+<section class="card" id="sec-classic" data-types="classic"><h2>Classic trim</h2>
+<div class="group-label">Chrome</div><div class="row" id="chromes"></div>
+<div class="group-label">Period accessories</div><div class="grid2" id="classictoggles"></div></section>
 
 <section class="card" id="sec-style"><h2>Decals &amp; tint</h2>
 <div class="group-label">Graphics</div><div class="grid2" id="decals"></div>
 <div class="group-label">Window tint</div><div class="row" id="tints"></div>
-<div id="note">Parts snap to measured per-model hardpoints — roof rectangle (cab only on Tacomas), wheel centers, bumper/grille/skid faces. This is a visual custom builder, so always confirm real fitment before ordering parts.</div></section>
+<div data-types="tuner"><div class="group-label">Underglow</div><div class="row" id="underglows"></div></div>
+<div id="note">Mods match the vehicle: armor/racks/camp for trucks &amp; SUVs, aero/stance for tuners, chrome/whitewalls for classics. Parts snap to measured per-model hardpoints — roof, wheel centers, bumper, deck and hood faces. This is a visual custom builder, so always confirm real fitment before ordering parts.</div></section>
 
 <footer>
 <strong>Credits.</strong> Sketchfab models are CC BY 4.0 — full manifest with authors, sources and changes:
@@ -402,8 +428,61 @@ const MODELS=[
   credit:'“Toyota 4Runner (Mk4) 2005” by Nieve5677, CC BY 4.0 via Sketchfab.'},
  {id:'tac01',label:'2001 Tacoma Double Cab · pickup',url:'assets/sketchfab/2001-tacoma-double-cab.glb',len:5.29,
   credit:'“Toyota Tacoma Double Cab Limited 2001” by Nieve5677, CC BY 4.0 via Sketchfab.'},
- {id:'jeep97',label:'1997 Jeep Wrangler TJ',url:'assets/sketchfab/1997-jeep-wrangler.glb',len:3.88,group:'jeep',
-  credit:'“Jeep wrangler 1997 Reworked” by MojoLeeDa, CC BY 4.0 via Sketchfab (turntable removed, simplified for web).'}];
+ {id:'jeep97',label:'1997 Jeep Wrangler TJ',url:'assets/sketchfab/1997-jeep-wrangler.glb',len:3.88,group:'jeep',type:'offroad',
+  credit:'“Jeep wrangler 1997 Reworked” by MojoLeeDa, CC BY 4.0 via Sketchfab (turntable removed, simplified for web).'},
+ {id:'bronco',label:'Ford Bronco 2-door',url:'assets/sketchfab/ford-bronco-2door.glb',len:4.41,group:'ford',type:'offroad',front:-1,
+  credit:'“Ford Bronco 2 door” by Vyacheslav (Vedunov.s), CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'supra',label:'1994 Toyota Supra Mk4',url:'assets/sketchfab/toyota-supra-mk4-1994.glb',len:4.52,group:'tuner',type:'tuner',
+  credit:'“Toyota Supra MK IV (1994)” by Martin Trafas, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'bmwm4',label:'BMW M4 F82',url:'assets/sketchfab/bmw-m4-f82.glb',len:4.67,group:'tuner',type:'tuner',
+  credit:'“BMW M4 f82” by Black Snow, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'porsche930',label:'1975 Porsche 911 Turbo',url:'assets/sketchfab/porsche-911-930-1975.glb',len:4.83,group:'classic',drop:0.85,type:'classic',
+  credit:'“FREE 1975 Porsche 911 (930) Turbo” by Lionsharp Studios, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'civictyper',label:'2024 Honda Civic Type R',url:'assets/sketchfab/honda-civic-type-r-2024.glb',len:4.59,group:'tuner',type:'tuner',
+  credit:'“Custom Honda Civic Type-R (2024)” by Jumping Jax, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'gr86',label:'Toyota GR86',url:'assets/sketchfab/toyota-gr86-zn8.glb',len:4.27,group:'tuner',type:'tuner',
+  credit:'“Toyota GR86 (ZN8)” by Mona x Supercars, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'gtr',label:'Nissan GT-R R35 Liberty Walk',url:'assets/sketchfab/nissan-gtr-r35-liberty-walk.glb',len:4.71,group:'tuner',type:'tuner',
+  credit:'“Nissan GTR R35 Liberty Walk” by Jan Esch, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'rx7',label:'1999 Mazda RX-7 FD',url:'assets/sketchfab/mazda-rx7-fd-1999.glb',len:4.29,group:'tuner',type:'tuner',
+  credit:'“Mazda RX7 FD 1999” by Nieve5677, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'evoix',label:'2006 Mitsubishi Lancer Evo IX',url:'assets/sketchfab/mitsubishi-lancer-evo-ix.glb',len:4.49,group:'tuner',type:'tuner',
+  credit:'“Mitsubishi Lancer Evolution IX MR GSR ’06” by Asadawut.Kaewma, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'nsx',label:'2022 Acura NSX Type S',url:'assets/sketchfab/acura-nsx-type-s-2022.glb',len:4.49,group:'tuner',type:'tuner',
+  credit:'“Custom 2022 Acura NSX Type-S Widebody” by Jumping Jax, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'bmwm2',label:'BMW M2',url:'assets/sketchfab/bmw-m2.glb',len:4.58,group:'tuner',type:'tuner',
+  credit:'“BMW M2” by Manuel Contento, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'datsun280z',label:'Datsun 280Z',url:'assets/sketchfab/datsun-280z.glb',len:4.40,group:'classic',type:'classic',
+  credit:'“[FREE] Datsun 280Z” by Martin Trafas, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'f150',label:'Ford F-150 Raptor',url:'assets/sketchfab/ford-f150-raptor.glb',len:5.91,group:'ford',type:'offroad',front:-1,
+  credit:'“Ford F-150 Raptor” by Vehsource | VHS Mods, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'mustang',label:'Ford Mustang GT Drift',url:'assets/sketchfab/ford-mustang-gt-drift.glb',len:4.78,group:'ford',type:'tuner',
+  credit:'“Ford Mustang GT Drift Spec” by blakebella, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'silverado',label:'2019 Silverado Trail Boss',url:'assets/sketchfab/chevrolet-silverado-trail-boss.glb',len:5.89,group:'trucks',type:'offroad',
+  credit:'“2019 Chevrolet Silverado Trail Boss Z71” by Ddiaz Design, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'sierra',label:'GMC Sierra HD 2500',url:'assets/sketchfab/gmc-sierra-hd2500.glb',len:6.04,group:'trucks',type:'offroad',front:-1,
+  credit:'“GMC SIERRA HD2500” by 01 (brayaj691), CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'corvette',label:'Chevrolet Corvette C7',url:'assets/sketchfab/chevrolet-corvette-c7.glb',len:4.49,group:'tuner',type:'tuner',
+  credit:'“Chevrolet Corvette (C7)” by Martin Trafas, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'ramtrx',label:'Ram TRX Sandblast',url:'assets/sketchfab/dodge-ram-trx.glb',len:5.94,group:'trucks',type:'offroad',
+  credit:'“Dodge RAM TRX Sandblast Edition” by 𝑵 (sickmyself8), CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'landcruiser',label:'2017 Land Cruiser J200',url:'assets/sketchfab/toyota-land-cruiser-j200.glb',len:4.95,group:'suv',type:'offroad',
+  credit:'“Toyota Land Cruiser J200 2017” by David_Holiday, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'tundra',label:'2022 Tundra SR5 TRD',url:'assets/sketchfab/toyota-tundra-sr5-trd.glb',len:5.93,group:'trucks',type:'offroad',
+  credit:'“Toyota Tundra SR5 TRD 2022” by Nieve5677, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'g63',label:'Mercedes-AMG G63',url:'assets/sketchfab/mercedes-g63-amg.glb',len:4.87,group:'suv',type:'offroad',
+  credit:'“Mersedes-Benz G63 AMG” by Black Snow, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'audirs6',label:'Audi RS6',url:'assets/sketchfab/audi-rs6.glb',len:4.99,group:'tuner',type:'tuner',
+  credit:'“Audi RS6” by 3DCars4U, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'defender',label:'Land Rover Defender 110',url:'assets/sketchfab/land-rover-defender-110.glb',len:5.02,group:'suv',type:'offroad',
+  credit:'“Land Rover Defender 110” by meeww, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'ferrari',label:'2023 Ferrari SF90 XX',url:'assets/sketchfab/ferrari-sf90-xx.glb',len:4.71,group:'tuner',type:'tuner',
+  credit:'“2023 Ferrari SF90 XX Stradale” by Ddiaz Design, CC BY 4.0 via Sketchfab (simplified for web).'},
+ {id:'wrx',label:'Subaru WRX Wagon',url:'assets/sketchfab/subaru-wrx-wagon.glb',len:4.41,group:'tuner',type:'tuner',
+  credit:'“Subaru WRX Wagon (GG)” by ilvskf, CC BY 4.0 via Sketchfab (simplified for web).'}];
+/* vehicle type drives the whole mod catalog: offroad trucks/SUVs get armor,
+   racks and camp gear; tuners get aero/stance/performance; classics get
+   chrome, whitewalls and period accessories. New HQ imports: set type. */
 const PAINTS=[['Original',null],['White','#f4f6f8'],['Black','#15181c'],['Red','#b3202c'],
  ['Blue','#2456a6'],['Green','#2e5d43'],['Gray','#7a828c'],['Tan','#c2a878']];
 const PARTS={
@@ -417,12 +496,23 @@ const PARTS={
   {id:'platform',label:'Low-profile platform',sub:'Parametric'},
   {id:'basket',label:'Cargo basket',sub:'Parametric'}],
  wheels:[{id:'stock',label:'Stock wheels'},
-  {id:'anderson',label:'Sketchfab Offroad',sub:'andersonfo · CC BY',url:'assets/offroad-wheel.glb'},
-  {id:'sdc',label:'SDC all-terrain',sub:'SDC PERFORMANCE · CC BY',url:'assets/sketchfab/all-terrain-wheel-sdc.glb'},
-  {id:'gary',label:'Offroad SUV wheel',sub:'Gary J.A. Lowell · CC BY',url:'assets/sketchfab/offroad-suv-wheel.glb'}],
- tire:[{id:'265',label:'265/70R17',dia:0.802,width:0.265},{id:'275',label:'275/70R17',dia:0.817,width:0.275},
-  {id:'285',label:'285/70R17',dia:0.831,width:0.285},{id:'33',label:'33×12.50',dia:0.838,width:0.318},
-  {id:'35',label:'35×12.50',dia:0.889,width:0.318}],
+  {id:'anderson',label:'Sketchfab Offroad',sub:'andersonfo · CC BY',url:'assets/offroad-wheel.glb',types:['offroad']},
+  {id:'sdc',label:'SDC all-terrain',sub:'SDC PERFORMANCE · CC BY',url:'assets/sketchfab/all-terrain-wheel-sdc.glb',types:['offroad']},
+  {id:'gary',label:'Offroad SUV wheel',sub:'Gary J.A. Lowell · CC BY',url:'assets/sketchfab/offroad-suv-wheel.glb',types:['offroad']},
+  {id:'blackwave',label:'Off-Road Wheel + Tire',sub:'BlackWΛVΞ · CC BY',url:'assets/sketchfab/offroad-wheel-blackwave.glb',types:['offroad']},
+  {id:'tuner5',label:'5-spoke forged',sub:'Parametric',types:['tuner']},
+  {id:'mesh',label:'Mesh / BBS style',sub:'Parametric',types:['tuner','classic']},
+  {id:'steelie',label:'Chrome hubcap steelies',sub:'Parametric',types:['classic']}],
+ tire:[{id:'265',label:'265/70R17',dia:0.802,width:0.265,types:['offroad']},
+  {id:'275',label:'275/70R17',dia:0.817,width:0.275,types:['offroad']},
+  {id:'285',label:'285/70R17',dia:0.831,width:0.285,types:['offroad']},
+  {id:'33',label:'33×12.50',dia:0.838,width:0.318,types:['offroad']},
+  {id:'35',label:'35×12.50',dia:0.889,width:0.318,types:['offroad']},
+  {id:'t225',label:'225/40R18',dia:0.637,width:0.225,types:['tuner']},
+  {id:'t255',label:'255/35R19',dia:0.661,width:0.255,types:['tuner']},
+  {id:'t285',label:'285/30R20',dia:0.679,width:0.285,types:['tuner']},
+  {id:'c205',label:'205/75R15 whitewall',dia:0.689,width:0.205,whitewall:true,types:['classic']},
+  {id:'c235',label:'235/75R15',dia:0.733,width:0.235,types:['classic']}],
  lift:[{id:'0',label:'Stock height',inches:0},{id:'1',label:'+1 in',inches:1},
   {id:'2',label:'+2 in',inches:2},{id:'3',label:'+3 in',inches:3}],
  grille:[{id:'stock',label:'Stock grille'},{id:'heritage',label:'Heritage + amber markers'},
@@ -436,14 +526,47 @@ const PARTS={
   {id:'combo',label:'Roof + ditch combo'}],
  camp:[{id:'none',label:'No camp gear'},{id:'tent',label:'Roof tent'},
   {id:'awning',label:'Side awning'},{id:'both',label:'Tent + awning'}],
- decal:[{id:'none',label:'No graphics'},{id:'stripe',label:'Side stripes'},
-  {id:'hood',label:'Hood stripes'},{id:'topo',label:'Topo side panels'},
-  {id:'retro',label:'Retro sunset stripes'}],
+ decal:[{id:'none',label:'No graphics'},
+  {id:'stripe',label:'Side stripes',types:['offroad','classic']},
+  {id:'hood',label:'Hood stripes'},
+  {id:'center',label:'Racing stripes',types:['tuner','classic']},
+  {id:'topo',label:'Topo side panels',types:['offroad']},
+  {id:'retro',label:'Retro sunset stripes',types:['offroad']},
+  {id:'pinstripe',label:'Pinstripes',types:['classic']}],
  tint:[{id:'none',label:'No tint'},{id:'light',label:'Light tint'},
-  {id:'dark',label:'Dark tint'},{id:'limo',label:'Limo tint'}]};
-const TOGGLES=[{id:'winch',label:'Winch + fairlead'},{id:'snorkel',label:'Snorkel'}];
+  {id:'dark',label:'Dark tint'},{id:'limo',label:'Limo tint'}],
+ /* tuner / sports aero + stance + performance */
+ wing:[{id:'none',label:'No wing'},{id:'ducktail',label:'Ducktail spoiler'},
+  {id:'gt',label:'GT wing'},{id:'swan',label:'Swan-neck wing'}],
+ splitter:[{id:'none',label:'No splitter'},{id:'carbon',label:'Carbon splitter'},
+  {id:'track',label:'Track splitter + canards'}],
+ skirt:[{id:'none',label:'No side skirts'},{id:'carbon',label:'Carbon side skirts'}],
+ diffuser:[{id:'none',label:'No diffuser'},{id:'carbon',label:'Carbon diffuser'},
+  {id:'aggressive',label:'Aggressive diffuser'}],
+ widebody:[{id:'none',label:'Stock fenders'},{id:'flares',label:'Widebody flares'},
+  {id:'riveted',label:'Riveted overfenders'}],
+ drop:[{id:'0',label:'Stock height',mm:0},{id:'25',label:'-25mm coilovers',mm:25},
+  {id:'50',label:'-50mm slammed',mm:50}],
+ camber:[{id:'0',label:'Stock camber',deg:0},{id:'2',label:'-2° camber',deg:2},
+  {id:'4',label:'-4° camber',deg:4}],
+ hood:[{id:'stock',label:'Stock hood'},{id:'vents',label:'Hood vents'},
+  {id:'carbon',label:'Carbon hood + vents'}],
+ exhaust:[{id:'stock',label:'Stock exhaust'},{id:'dual',label:'Dual tips'},
+  {id:'quad',label:'Quad tips'},{id:'titanium',label:'Burnt titanium tips'}],
+ underglow:[{id:'none',label:'No underglow'},{id:'purple',label:'Purple glow',color:0x9b30ff},
+  {id:'cyan',label:'Cyan glow',color:0x00e5ff},{id:'red',label:'Red glow',color:0xff2233}],
+ /* classic trim */
+ chrome:[{id:'none',label:'Stock trim'},{id:'full',label:'Chrome bumpers + trim'}]};
+const TOGGLES=[{id:'winch',label:'Winch + fairlead',types:['offroad'],row:'recovery'},
+ {id:'snorkel',label:'Snorkel',types:['offroad'],row:'recovery'},
+ {id:'intercooler',label:'Front-mount intercooler',types:['tuner'],row:'perftoggles'},
+ {id:'cage',label:'Roll cage',types:['tuner'],row:'perftoggles'},
+ {id:'fenderskirts',label:'Rear fender skirts',types:['classic'],row:'classictoggles'},
+ {id:'continental',label:'Continental spare kit',types:['classic'],row:'classictoggles'},
+ {id:'vintagerack',label:'Vintage wood roof rack',types:['classic'],row:'classictoggles'},
+ {id:'spotlights',label:'Fender spotlights',types:['classic'],row:'classictoggles'}];
 const FINISHES=[['gloss','Gloss'],['metallic','Metallic'],['pearl','Pearl'],['matte','Matte']];
-const DEFAULT_STATE={model:'ours',paint:null,paintName:'Original',finish:'gloss',bumper:'stock',rack:'none',wheels:'stock',tire:'265',lift:'0',grille:'stock',skid:'none',slider:'none',lights:'none',camp:'none',decal:'none',tint:'none',winch:false,snorkel:false};
+const DEFAULT_STATE={model:'ours',paint:null,paintName:'Original',finish:'gloss',bumper:'stock',rack:'none',wheels:'stock',tire:'265',lift:'0',grille:'stock',skid:'none',slider:'none',lights:'none',camp:'none',decal:'none',tint:'none',wing:'none',splitter:'none',skirt:'none',diffuser:'none',widebody:'none',drop:'0',camber:'0',hood:'stock',exhaust:'stock',underglow:'none',chrome:'none',winch:false,snorkel:false,intercooler:false,cage:false,fenderskirts:false,continental:false,vintagerack:false,spotlights:false};
 const state={...DEFAULT_STATE};
 try{const saved=JSON.parse(localStorage.getItem('modmode-public')||'{}');
  /* migrate old boolean grille/skid toggles */
@@ -511,7 +634,7 @@ function collectBodyMats(root){const seen=new Set(),all=[];glassMats=[];
   if(/glass|wheel_|brake|arch_|tire|tyre|light|lamp|lens/i.test(o.name||''))return;
   for(const m of[].concat(o.material)){if(!m||seen.has(m))continue;seen.add(m);all.push(m);}});
  /* prefer explicitly named paint materials so trim/interior/plates keep their color */
- const named=all.filter(m=>/carpaint|main_paint|magnetic.*metallic|^body$/i.test(m.name||''));
+ const named=all.filter(m=>/carpaint|car_paint|main_paint|bodypaint|body_paint|^paint$|paint_material|magnetic.*metallic|^body$/i.test(m.name||''));
  bodyMats=named.length?named:all.filter(m=>
   !/glass|tire|tyre|chrome|light|lens|black|interior|rim|brake|arch|plate|mirror|matte|under|gum|plastic|dark/i.test(m.name||''));
  /* upgrade paint materials to MeshPhysicalMaterial so metallic/pearl/matte
@@ -604,9 +727,9 @@ function captureStockBase(o){if(o.userData.stockBase||!o.parent)return;
  const q=o.getWorldQuaternion(new THREE.Quaternion());let axle=0,best=-1;
  for(let i=0;i<3;i++){const v=new THREE.Vector3(i===0?1:0,i===1?1:0,i===2?1:0).applyQuaternion(q);
   if(Math.abs(v.x)>best){best=Math.abs(v.x);axle=i;}}
- o.userData.stockBase={pos:o.position.clone(),scale:o.scale.clone(),center:cp,axle};}
+ o.userData.stockBase={pos:o.position.clone(),scale:o.scale.clone(),center:cp,axle,quat:o.quaternion.clone()};}
 let modelToken=0;
-async function showModel(id){const def=MODELS.find(m=>m.id===id);state.model=id;save();markButtons();
+async function showModel(id){const def=MODELS.find(m=>m.id===id);state.model=id;applyVehicleType();save();markButtons();
  const token=++modelToken;
  document.getElementById('credit').textContent=def.credit;document.getElementById('vehiclechip').textContent=def.label;
  const hv=document.getElementById('home-vehicle');if(hv)hv.textContent=def.label;
@@ -616,7 +739,7 @@ async function showModel(id){const def=MODELS.find(m=>m.id===id);state.model=id;
    statusEl.textContent='Loading '+def.label+' '+Math.round(p*100)+'%';});
   if(token!==modelToken)return; /* a newer tap superseded this load */
   truckGroup.clear();stockWheelNodes=[];wheelCenters=null;
-  const wrap=normalize(obj,def.len,'z');truckGroup.add(wrap);currentModel=wrap;
+  const wrap=normalize(obj,def.len,'z');if(def.drop)wrap.position.y-=def.drop;truckGroup.add(wrap);currentModel=wrap;
   modelBox=new THREE.Box3().setFromObject(wrap);
   /* stock wheels = meshes named/materialed tire/rim/brake/wheel, any model */
   const tireMeshes=[];
@@ -662,18 +785,24 @@ function refreshParts(){partsChain=partsChain.then(refreshPartsInner).catch(()=>
 async function refreshPartsInner(){const token=++partsToken;partsGroup.clear();
  await hardpointsReady;
  if(token!==partsToken)return;
- const liftM=(partDef('lift',state.lift)?.inches||0)*0.0254;
- truckGroup.position.y=liftM;
- const addPart=(w,ground=false)=>{if(token!==partsToken)return;
-   if(!ground)w.position.y+=liftM;partsGroup.add(w);};
  const def=MODELS.find(m=>m.id===state.model);
+ const type=def.type||'offroad',isOff=type==='offroad',isTuner=type==='tuner',isClassic=type==='classic';
+ const liftM=isOff?(partDef('lift',state.lift)?.inches||0)*0.0254:0;
+ const dropM=isOff?0:(partDef('drop',state.drop)?.mm||0)/1000;
+ const bodyY=liftM-dropM;
+ truckGroup.position.y=bodyY;
+ const addPart=(w,ground=false)=>{if(token!==partsToken)return;
+   if(!ground)w.position.y+=bodyY;partsGroup.add(w);};
  const front=def.front||1;
  const hp=HARDPOINTS&&HARDPOINTS[def.id];
- const size=modelBox?modelBox.getSize(new THREE.Vector3()):new THREE.Vector3(1.92,1.82,def.len);
+ const size=hp&&hp.dims?new THREE.Vector3(hp.dims.w,hp.dims.h,hp.dims.l):modelBox?modelBox.getSize(new THREE.Vector3()):new THREE.Vector3(1.92,1.82,def.len);
  const W=size.x,H=size.y,L=size.z,bodyW=Math.min(W,2.05);
  partsGroup.visible=true;
  const tireDef=partDef('tire',state.tire);
- const diaRatio=tireDef.dia/0.802,widthRatio=tireDef.width/0.265;
+ const baseDia={offroad:0.802,tuner:0.661,classic:0.689}[type];
+ const baseWidth={offroad:0.265,tuner:0.255,classic:0.205}[type];
+ const diaRatio=tireDef.dia/baseDia,widthRatio=tireDef.width/baseWidth;
+ const camberRad=isOff?0:(partDef('camber',state.camber)?.deg||0)*Math.PI/180;
  const stockDia=(hp&&hp.wheelDia)||wheelDia;
  for(const o of stockWheelNodes){o.visible=state.wheels==='stock';
    const b=o.userData.stockBase;if(!b)continue;
@@ -686,7 +815,10 @@ async function refreshPartsInner(){const token=++partsToken;partsGroup.clear();
    /* bigger tire: raise the hub so the tread stays on the ground;
       lift raises the body, wheels stay grounded */
    const ps=new THREE.Vector3();o.parent?.getWorldScale(ps);
-   o.position.y+=((diaRatio-1)*stockDia/2-liftM)/(ps.y||1);}
+   o.position.y+=((diaRatio-1)*stockDia/2-bodyY)/(ps.y||1);
+   if(b.quat){const sgn=Math.sign(b.center.x)||1;
+     o.quaternion.copy(new THREE.Quaternion()
+       .setFromAxisAngle(new THREE.Vector3(0,0,1),-sgn*camberRad)).multiply(b.quat);}}
  const jobs=[];
  /* ARB/rack exports have no base color (render white); powder-coat them dark */
  const powderCoat=o=>o.traverse(m=>{if(!m.isMesh)return;
@@ -694,7 +826,7 @@ async function refreshPartsInner(){const token=++partsToken;partsGroup.clear();
      if(mat&&mat.color&&!mat.map&&mat.color.r>0.9&&mat.color.g>0.9&&mat.color.b>0.9){
        mat.color.set(0x23282e);mat.roughness=0.55;mat.metalness=0.35;}});
  const bumper=partDef('bumper',state.bumper);
- if(bumper.url)jobs.push(loadGLB(bumper.url).then(o=>{powderCoat(o);
+ if(isOff&&bumper.url)jobs.push(loadGLB(bumper.url).then(o=>{powderCoat(o);
    const w=normalize(o,hp?hp.bumper.width:bodyW*0.94,'x');
    if(front<0)w.rotation.y=Math.PI;
    const bb=new THREE.Box3().setFromObject(w),bs=bb.getSize(new THREE.Vector3());
@@ -703,7 +835,7 @@ async function refreshPartsInner(){const token=++partsToken;partsGroup.clear();
    w.position.set(0,Math.max(0.04,(hp?hp.bumper.y:0.52)-bs.y/2),
      faceZ-front*bs.z*0.08);addPart(w);}).catch(e=>console.error('part load failed',e)));
  const rack=partDef('rack',state.rack);
- if(rack.url)jobs.push(loadGLB(rack.url).then(o=>{powderCoat(o);
+ if(isOff&&rack.url)jobs.push(loadGLB(rack.url).then(o=>{powderCoat(o);
    /* socket: measured roof rectangle — Tacoma cab only, never the bed */
    const roof=hp?hp.roof:{zMin:-L*0.42,zMax:L*0.1,y:H,width:bodyW*0.62};
    const roofLen=roof.zMax-roof.zMin;
@@ -713,7 +845,7 @@ async function refreshPartsInner(){const token=++partsToken;partsGroup.clear();
    w.scale.y*=1.5; /* cab-length rack otherwise scales paper-thin */
    if(front<0)w.rotation.y=Math.PI; /* ladder toward the rear/bed */
    w.position.set(0,roof.y-0.02,(roof.zMin+roof.zMax)/2);addPart(w);}).catch(e=>console.error('part load failed',e)));
- else if(state.rack!=='none'){const roof=hp?hp.roof:{zMin:-L*0.42,zMax:L*0.1,y:H,width:bodyW*0.62};
+ else if(isOff&&state.rack!=='none'){const roof=hp?hp.roof:{zMin:-L*0.42,zMax:L*0.1,y:H,width:bodyW*0.62};
    const g=new THREE.Group(),rl=roof.zMax-roof.zMin,rw=roof.width;
    const dark=new THREE.MeshStandardMaterial({color:0x20262d,roughness:0.55,metalness:0.4});
    const slab=new THREE.Mesh(new THREE.BoxGeometry(rw,0.05,rl),dark);g.add(slab);
@@ -728,7 +860,50 @@ async function refreshPartsInner(){const token=++partsToken;partsGroup.clear();
        rail.position.set(0,railH,sz*rl/2);g.add(rail);}}
    g.position.set(0,roof.y+0.05,(roof.zMin+roof.zMax)/2);addPart(g);}
  const wheels=partDef('wheels',state.wheels);
- if(wheels.url)jobs.push(loadGLB(wheels.url).then(o=>{
+ const centersAll=hp&&hp.wheels.length===4?hp.wheels.map(w=>new THREE.Vector3(w.x,w.y,w.z)):
+   wheelCenters&&wheelCenters.length===4?wheelCenters:
+   [[-0.82,0.4,1.4],[0.82,0.4,1.4],[-0.82,0.4,-1.4],[0.82,0.4,-1.4]].map(a=>new THREE.Vector3(...a));
+ if(['tuner5','mesh','steelie'].includes(wheels.id)){
+   const targetDia=((hp&&hp.wheelDia)||wheelDia)*(tireDef.dia/baseDia);
+   const makeWheel=()=>{const g=new THREE.Group(),dia=targetDia,width=tireDef.width;
+     const tubeR=Math.min(width/2,dia*0.16),rimR=dia/2-tubeR*0.62;
+     const tireM=new THREE.Mesh(new THREE.TorusGeometry(dia/2-tubeR,tubeR,18,40),
+       new THREE.MeshStandardMaterial({color:0x14161a,roughness:0.92}));
+     tireM.rotation.y=Math.PI/2;tireM.scale.x=width/(tubeR*2);g.add(tireM);
+     const rimMat=wheels.id==='steelie'?
+       new THREE.MeshStandardMaterial({color:0xd7dde3,roughness:0.18,metalness:0.95}):
+       new THREE.MeshStandardMaterial({color:wheels.id==='mesh'?0xc9a86a:0x2b2f36,roughness:0.32,metalness:0.85});
+     const barrel=new THREE.Mesh(new THREE.CylinderGeometry(rimR,rimR,width*0.7,32,1,true),rimMat);
+     barrel.rotation.z=Math.PI/2;g.add(barrel);
+     if(wheels.id==='steelie'){
+       const disc=new THREE.Mesh(new THREE.CylinderGeometry(rimR*0.96,rimR*0.96,width*0.5,32),rimMat);
+       disc.rotation.z=Math.PI/2;g.add(disc);
+       const hub=new THREE.Mesh(new THREE.SphereGeometry(rimR*0.42,20,14),rimMat);
+       hub.scale.x=0.55;hub.position.x=width*0.28;g.add(hub);
+       for(let i=0;i<10;i++){const a=i/10*Math.PI*2;
+         const hole=new THREE.Mesh(new THREE.CylinderGeometry(rimR*0.09,rimR*0.09,0.02,10),
+           new THREE.MeshStandardMaterial({color:0x22262c,roughness:0.8}));
+         hole.rotation.z=Math.PI/2;
+         hole.position.set(width*0.26,Math.cos(a)*rimR*0.68,Math.sin(a)*rimR*0.68);g.add(hole);}}
+     else{const spokes=wheels.id==='mesh'?14:5;
+       for(let i=0;i<spokes;i++){const a=i/spokes*Math.PI*2;
+         const sp=new THREE.Mesh(new THREE.BoxGeometry(width*0.34,rimR*0.94,wheels.id==='mesh'?0.022:0.055),rimMat);
+         sp.position.set(width*0.16,Math.cos(a)*rimR*0.47,Math.sin(a)*rimR*0.47);
+         sp.rotation.x=-a;g.add(sp);}
+       const hub=new THREE.Mesh(new THREE.CylinderGeometry(rimR*0.24,rimR*0.24,width*0.4,20),rimMat);
+       hub.rotation.z=Math.PI/2;hub.position.x=width*0.16;g.add(hub);
+       const brake=new THREE.Mesh(new THREE.CylinderGeometry(rimR*0.72,rimR*0.72,0.025,28),
+         new THREE.MeshStandardMaterial({color:0x9aa2ab,roughness:0.35,metalness:0.9}));
+       brake.rotation.z=Math.PI/2;brake.position.x=-width*0.1;g.add(brake);
+       const cal=new THREE.Mesh(new THREE.BoxGeometry(0.05,rimR*0.42,rimR*0.3),
+         new THREE.MeshStandardMaterial({color:0xb3202c,roughness:0.4,metalness:0.4}));
+       cal.position.set(-width*0.02,rimR*0.34,rimR*0.42);g.add(cal);}
+     return g;};
+   for(const c of centersAll){const holder=makeWheel();
+     if(c.x<0)holder.rotation.y=Math.PI;
+     holder.rotation.z=(c.x<0?1:-1)*camberRad;
+     holder.position.set(c.x,targetDia/2,c.z);addPart(holder,true);}}
+ else if(wheels.url)jobs.push(loadGLB(wheels.url).then(o=>{
    const centers=hp&&hp.wheels.length===4?
      hp.wheels.map(w=>new THREE.Vector3(w.x,w.y,w.z)):
      wheelCenters&&wheelCenters.length===4?wheelCenters:
@@ -739,7 +914,7 @@ async function refreshPartsInner(){const token=++partsToken;partsGroup.clear();
      const dims=[sz.x,sz.y,sz.z],axle=dims.indexOf(Math.min(...dims));
      if(axle===1)w.rotation.z=Math.PI/2;else if(axle===2)w.rotation.y=Math.PI/2;
      const dia=Math.max(sz.x,sz.y,sz.z),tire=partDef('tire',state.tire),
-     targetDia=((hp&&hp.wheelDia)||wheelDia)*(tire.dia/0.802),sc=(targetDia*1.02)/dia;w.scale.setScalar(sc);
+     targetDia=((hp&&hp.wheelDia)||wheelDia)*(tire.dia/baseDia),sc=(targetDia*1.02)/dia;w.scale.setScalar(sc);
      const holder=new THREE.Group();holder.add(w);
      const b2=new THREE.Box3().setFromObject(holder),c2=b2.getCenter(new THREE.Vector3());
      w.position.sub(c2);holder.position.copy(c);holder.position.y=targetDia/2;
@@ -748,8 +923,9 @@ async function refreshPartsInner(){const token=++partsToken;partsGroup.clear();
      const bw=new THREE.Box3().setFromObject(holder).getSize(new THREE.Vector3()).x;
      if(bw>0.01)holder.scale.x=tire.width/bw;
      if(c.x<0)holder.rotation.y=Math.PI;
+     holder.rotation.z=(c.x<0?1:-1)*camberRad;
      addPart(holder,true);}}).catch(e=>console.error('part load failed',e)));
- if(state.grille!=='stock'){const g=new THREE.Group();
+ if(isOff&&state.grille!=='stock'){const g=new THREE.Group();
    const cv=document.createElement('canvas');cv.width=256;cv.height=128;
    const cx=cv.getContext('2d');cx.fillStyle='#101216';cx.fillRect(0,0,256,128);
    cx.strokeStyle='#3a4048';cx.lineWidth=3;
@@ -771,7 +947,7 @@ async function refreshPartsInner(){const token=++partsToken;partsGroup.clear();
    if(front<0)g.rotation.y=Math.PI;
    g.position.set(0,hp?hp.grille.y-H*0.55:0,hp?hp.grille.z+front*0.015:front*(L/2-0.03));
    addPart(g);}
- if(state.skid!=='none'){const skid=new THREE.Mesh(
+ if(isOff&&state.skid!=='none'){const skid=new THREE.Mesh(
    new THREE.BoxGeometry(hp?hp.skid.width:bodyW*0.5,0.04,0.85),
    new THREE.MeshStandardMaterial({color:state.skid==='black'?0x1d2126:0xb9c0c7,metalness:0.85,roughness:0.35}));
    skid.position.set(0,0.3,hp?hp.skid.z-front*0.22:front*(L/2-0.55));
@@ -791,7 +967,7 @@ async function refreshPartsInner(){const token=++partsToken;partsGroup.clear();
  const tube=(parent,r,len,x,y,z,mat,rx=0,ry=0,rz=0)=>{const q=new THREE.Mesh(
    new THREE.CylinderGeometry(r,r,len,14),mat);q.position.set(x,y,z);q.rotation.set(rx,ry,rz);parent.add(q);return q;};
  const dark=M(0x20262d,0.55,0.4),black=M(0x11151a,0.7,0.2),lens=M(0xfff2cf,0.25,0.1,0xffdf9e);
- if(state.slider!=='none'){const g=new THREE.Group(),len=(zHi-zLo)-1.18,cz=(zLo+zHi)/2;
+ if(isOff&&state.slider!=='none'){const g=new THREE.Group(),len=(zHi-zLo)-1.18,cz=(zLo+zHi)/2;
    for(const sx of[-1,1]){const x=sx*(sideX+0.05);
      if(state.slider==='steps'){box(g,0.24,0.05,len,x,0.34,cz,dark);
        for(let i=0;i<7;i++)box(g,0.2,0.015,0.05,x,0.375,cz-len/2+len*(i+0.5)/7,black);}
@@ -804,21 +980,21 @@ async function refreshPartsInner(){const token=++partsToken;partsGroup.clear();
    box(g,w,0.09,0.07,0,0,0,black);box(g,w*0.94,0.055,0.02,0,0,front*0.045,lens);
    for(let i=1;i<8;i++)box(g,0.015,0.06,0.025,-w/2+w*i/8,0,front*0.05,black);
    g.position.set(x,y,z);addPart(g);};
- if(state.lights==='roof'||state.lights==='combo')
+ if(isOff&&(state.lights==='roof'||state.lights==='combo'))
    lightBar(roof.width*0.95,0,roof.y+0.16,roofFront-front*0.04);
- if(state.lights==='bumper')
+ if(isOff&&state.lights==='bumper')
    lightBar((hp?hp.bumper.width:bodyW)*0.55,0,0.82,(hp?hp.bumper.z:front*L/2)+front*0.14);
- if(state.lights==='ditch'||state.lights==='combo'){const g=new THREE.Group();
+ if(isOff&&(state.lights==='ditch'||state.lights==='combo')){const g=new THREE.Group();
    for(const sx of[-1,1]){box(g,0.13,0.11,0.1,sx*sideX*0.88,H*0.74,roofFront-front*0.08,black);
      box(g,0.1,0.075,0.02,sx*sideX*0.88,H*0.74,roofFront-front*0.02,lens);}
    addPart(g);}
- if(state.camp==='tent'||state.camp==='both'){const g=new THREE.Group();
+ if(isOff&&(state.camp==='tent'||state.camp==='both')){const g=new THREE.Group();
    const tl=Math.min(roofLen*0.94,1.95);
    box(g,roof.width*0.98,0.3,tl,0,0.17,0,M(0x4a5548,0.85,0));
    box(g,roof.width*1.0,0.07,tl*1.01,0,0.35,0,M(0x2c332c,0.8,0));
    box(g,roof.width*0.6,0.16,0.03,0,0.18,front*tl/2,M(0x151a17,0.9,0));
    g.position.set(0,roof.y+0.08,roofC);addPart(g);}
- if(state.camp==='awning'||state.camp==='both'){const g=new THREE.Group();
+ if(isOff&&(state.camp==='awning'||state.camp==='both')){const g=new THREE.Group();
    const al=Math.min(roofLen*0.92,2.0);
    box(g,1.25,0.035,al,sideX+0.68,roof.y-0.02,roofC,M(0x8a7a5c,0.9,0),0,0,0.06);
    tube(g,0.055,al,sideX+0.08,roof.y+0.03,roofC,dark,Math.PI/2);
@@ -833,6 +1009,14 @@ async function refreshPartsInner(){const token=++partsToken;partsGroup.clear();
    if(state.decal==='retro'){const cols=[0xf2b544,0xe06a2c,0xb3202c];
      for(const sx of[-1,1])cols.forEach((c,i)=>
        box(g,0.014,0.075,len,sx*sideX,0.98-i*0.1,cz,M(c,0.5,0.05)));}
+   if(state.decal==='center'){const cols=[M(accent,0.4,0.15),M(0xb3202c,0.4,0.15)];
+     for(const sx of[-1,1]){const x=sx*0.17;
+       box(g,0.24,0.014,L*0.3,x,(hp?hp.grille.y:1.0)+0.32,front*(L/2-L*0.17),cols[0],front*0.05);
+       box(g,0.24,0.014,roofLen*0.96,x,roof.y+0.012,roofC,cols[0]);
+       box(g,0.24,0.014,L*0.24,x,H*0.8,-front*(L/2-L*0.13),cols[0],-front*0.08);}}
+   if(state.decal==='pinstripe')for(const sx of[-1,1]){
+     box(g,0.012,0.018,len,sx*sideX,H*0.62,cz,M(0xd8b25a,0.35,0.6));
+     box(g,0.012,0.01,len,sx*sideX,H*0.58,cz,M(0xd8b25a,0.35,0.6));}
    if(state.decal==='hood')for(const sx of[-1,1])
      box(g,0.3,0.014,1.05,sx*0.24,(hp?hp.grille.y:1.0)+0.3,front*(L/2-0.82),M(accent,0.45,0.1),front*0.06);
    if(state.decal==='topo'){const cv=document.createElement('canvas');cv.width=512;cv.height=160;
@@ -844,20 +1028,169 @@ async function refreshPartsInner(){const token=++partsToken;partsGroup.clear();
        new THREE.MeshStandardMaterial({map:tex,transparent:true,roughness:0.6,depthWrite:false}));
        q.position.set(sx*sideX,0.82,cz);q.rotation.y=sx>0?Math.PI/2:-Math.PI/2;g.add(q);}}
    addPart(g);}
- if(state.snorkel){const g=new THREE.Group(),x=sideX-0.04,z=roofFront-front*0.1;
+ if(isOff&&state.snorkel){const g=new THREE.Group(),x=sideX-0.04,z=roofFront-front*0.1;
    tube(g,0.042,roof.y-0.55,x,(roof.y+0.55)/2,z,black);
    tube(g,0.05,0.55,x,0.62,z+front*0.24,black,Math.PI/2.4*front);
    box(g,0.15,0.13,0.24,x,roof.y+0.03,z+front*0.05,black);
    box(g,0.11,0.08,0.02,x,roof.y+0.03,z+front*0.18,M(0x05070a,0.9,0));
    addPart(g);}
- if(state.winch){const g=new THREE.Group(),z=(hp?hp.bumper.z:front*L/2)+front*0.17;
+ if(isOff&&state.winch){const g=new THREE.Group(),z=(hp?hp.bumper.z:front*L/2)+front*0.17;
    box(g,0.52,0.2,0.16,0,0.54,z,black);
    tube(g,0.065,0.34,0,0.54,z+front*0.05,M(0x6b4a2f,0.5,0.5),0,0,Math.PI/2);
    box(g,0.3,0.045,0.03,0,0.54,z+front*0.1,M(0xb9c0c7,0.3,0.85));
    tube(g,0.012,0.34,0,0.36,z+front*0.13,M(0x8b949d,0.35,0.8),front*0.25);
    box(g,0.05,0.11,0.03,0,0.18,z+front*0.17,M(0xb3202c,0.4,0.5));
    addPart(g);}
- if(liftM>0){const g=new THREE.Group(),red=M(0xb3202c,0.4,0.5);
+
+ /* ---- tuner aero / stance / performance, snapped to deck/hood/wheel
+    hardpoints (fallbacks estimated from roof + dims until manifest lands) ---- */
+ const frontZ=front*L/2,rearZ=-front*L/2;
+ const rearRoofZ=front>0?roof.zMin:roof.zMax;
+ const deckY=(hp&&hp.deck&&hp.deck.y)||H*0.79;
+ const deckZ=(hp&&hp.deck&&hp.deck.z)||(rearRoofZ-front*0.42);
+ const hoodY=(hp&&hp.hood&&hp.hood.y)||H*0.70;
+ const hoodZ=(hp&&hp.hood&&hp.hood.z)||front*(L/2-0.78);
+ const carbon=M(0x15181d,0.38,0.55),chrome=M(0xdfe5ea,0.14,0.96);
+ const accentMat=M(state.paint&&state.paint.toLowerCase()!=='#15181c'?new THREE.Color(state.paint).getHex():0x23282e,0.35,0.4);
+ const tubeBetween=(parent,a,b,r,mat)=>{const d=new THREE.Vector3().subVectors(b,a);
+   const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),mat);
+   q.position.copy(a).addScaledVector(d,0.5);
+   q.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());
+   parent.add(q);return q;};
+ if(isTuner){
+  if(state.wing!=='none'){const g=new THREE.Group();
+   if(state.wing==='ducktail'){
+     box(g,bodyW*0.82,0.035,0.3,0,deckY+0.05,rearZ+front*0.16,carbon,-front*0.42);
+     box(g,bodyW*0.82,0.09,0.03,0,deckY+0.1,rearZ+front*0.05,carbon,-front*0.2);}
+   else{const wingY=deckY+(state.wing==='swan'?0.44:0.38),span=bodyW*0.92;
+     const airfoil=box(g,span,0.032,0.36,0,wingY,deckZ-front*0.08,carbon,-front*0.16);
+     box(g,span*0.98,0.02,0.1,0,wingY-0.035,deckZ-front*0.2,carbon,-front*0.3);
+     for(const sx of[-1,1]){
+       box(g,0.025,0.18,0.42,sx*span/2,wingY-0.02,deckZ-front*0.08,carbon,-front*0.1);
+       if(state.wing==='swan')
+         tubeBetween(g,new THREE.Vector3(sx*0.34,deckY,deckZ+front*0.18),
+           new THREE.Vector3(sx*0.34,wingY+0.02,deckZ-front*0.02),0.028,carbon);
+       else box(g,0.045,wingY-deckY,0.09,sx*0.36,(wingY+deckY)/2,deckZ-front*0.02,carbon,-front*0.12);}}
+   addPart(g);}
+  if(state.splitter!=='none'){const g=new THREE.Group();
+   box(g,bodyW*0.94,0.03,0.4,0,0.065,frontZ-front*0.12,carbon);
+   box(g,bodyW*0.9,0.1,0.03,0,0.13,frontZ-front*0.3,carbon);
+   for(const sx of[-1,1])tubeBetween(g,new THREE.Vector3(sx*0.42,0.09,frontZ+front*0.14),
+     new THREE.Vector3(sx*0.42,0.34,frontZ-front*0.12),0.011,chrome);
+   if(state.splitter==='track')for(const sx of[-1,1]){
+     box(g,0.24,0.02,0.3,sx*(sideX+0.04),0.3,frontZ-front*0.34,carbon,0,sx*front*0.5,sx*0.35);
+     box(g,0.2,0.02,0.24,sx*(sideX+0.02),0.46,frontZ-front*0.4,carbon,0,sx*front*0.5,sx*0.35);}
+   addPart(g);}
+  if(state.skirt!=='none'){const g=new THREE.Group(),len=(zHi-zLo)-0.95,cz=(zLo+zHi)/2;
+   for(const sx of[-1,1]){box(g,0.07,0.15,len,sx*(sideX-0.01),0.14,cz,carbon);
+     box(g,0.1,0.025,len,sx*(sideX+0.01),0.065,cz,carbon);}
+   addPart(g);}
+  if(state.diffuser!=='none'){const g=new THREE.Group(),agg=state.diffuser==='aggressive';
+   box(g,bodyW*0.8,0.03,agg?0.55:0.42,0,0.16,rearZ+front*0.12,carbon,front*(agg?0.5:0.38));
+   const fins=agg?7:5;
+   for(let i=0;i<fins;i++)box(g,0.02,0.17,agg?0.5:0.38,
+     -bodyW*0.32+bodyW*0.64*i/(fins-1),0.15,rearZ+front*0.12,carbon,front*(agg?0.5:0.38));
+   addPart(g);}
+  if(state.widebody!=='none'){const g=new THREE.Group();
+   const dia=((hp&&hp.wheelDia)||wheelDia)*(tireDef.dia/baseDia),r=dia/2+0.045;
+   for(const c of centersAll){const sx=Math.sign(c.x)||1;
+     for(let i=0;i<=10;i++){const a=Math.PI*i/10;
+       const seg=box(g,0.065,0.055,0.14,sx*(Math.abs(c.x)+tireDef.width/2-0.01),
+         dia/2+Math.sin(a)*r,c.z+Math.cos(a)*r,state.widebody==='riveted'?carbon:accentMat);
+       seg.rotation.x=a-Math.PI/2;
+       if(state.widebody==='riveted'&&i%2===0){
+         const riv=new THREE.Mesh(new THREE.SphereGeometry(0.014,8,8),chrome);
+         riv.position.set(sx*(Math.abs(c.x)+tireDef.width/2+0.045),
+           dia/2+Math.sin(a)*(r+0.01),c.z+Math.cos(a)*(r+0.01));g.add(riv);}}}
+   addPart(g);}
+  if(state.hood!=='stock'){const g=new THREE.Group();
+   if(state.hood==='carbon')
+     box(g,bodyW*0.55,0.022,L*0.2,0,hoodY+0.018,hoodZ,carbon,front*0.055);
+   for(const sx of[-1,1])for(let i=0;i<4;i++)
+     box(g,0.3,0.018,0.07,sx*0.34,hoodY+0.045,hoodZ-front*0.18+front*i*0.11,black,front*0.35);
+   box(g,0.34,0.05,0.4,0,hoodY+0.045,hoodZ+front*0.05,carbon,front*0.055);
+   addPart(g);}
+  if(state.exhaust!=='stock'){const g=new THREE.Group();
+   const tipMat=state.exhaust==='titanium'?M(0x7a6fd0,0.25,0.9):chrome;
+   const xs=state.exhaust==='quad'?[-0.52,-0.36,0.36,0.52]:[-0.48,0.48];
+   for(const x of xs){tube(g,0.042,0.2,x,0.24,rearZ-front*0.03,tipMat,Math.PI/2);
+     tube(g,0.033,0.02,x,0.24,rearZ-front*0.13,black,Math.PI/2);}
+   box(g,bodyW*0.62,0.16,0.14,0,0.24,rearZ+front*0.1,dark);
+   addPart(g);}
+  if(state.intercooler){const g=new THREE.Group();
+   box(g,bodyW*0.48,0.22,0.06,0,0.34,frontZ-front*0.07,M(0xb9c0c7,0.35,0.85));
+   for(let i=0;i<9;i++)box(g,0.014,0.2,0.02,-bodyW*0.21+bodyW*0.42*i/8,0.34,frontZ-front*0.035,dark);
+   for(const sx of[-1,1])tubeBetween(g,new THREE.Vector3(sx*bodyW*0.28,0.36,frontZ-front*0.05),
+     new THREE.Vector3(sx*bodyW*0.4,0.5,frontZ-front*0.34),0.035,chrome);
+   addPart(g);}
+  if(state.cage){const g=new THREE.Group(),cageMat=M(0xf2b544,0.4,0.5);
+   const hw=roof.width*0.46,topY=roof.y-0.14,rearCageZ=rearRoofZ+front*0.25,
+         frontCageZ=(front>0?roof.zMax:roof.zMin)-front*0.25;
+   for(const sx of[-1,1]){
+     tubeBetween(g,new THREE.Vector3(sx*hw,0.35,rearCageZ),new THREE.Vector3(sx*hw,topY,rearCageZ),0.026,cageMat);
+     tubeBetween(g,new THREE.Vector3(sx*hw,0.35,frontCageZ),new THREE.Vector3(sx*hw,topY,frontCageZ-front*0.12),0.026,cageMat);
+     tubeBetween(g,new THREE.Vector3(sx*hw,topY,rearCageZ),new THREE.Vector3(sx*hw,topY,frontCageZ-front*0.12),0.026,cageMat);
+     tubeBetween(g,new THREE.Vector3(sx*hw,0.55,rearCageZ),new THREE.Vector3(sx*hw,0.55,frontCageZ),0.022,cageMat);
+     tubeBetween(g,new THREE.Vector3(sx*hw,topY,rearCageZ),new THREE.Vector3(sx*hw,0.4,deckZ),0.022,cageMat);}
+   tubeBetween(g,new THREE.Vector3(-hw,topY,rearCageZ),new THREE.Vector3(hw,topY,rearCageZ),0.026,cageMat);
+   tubeBetween(g,new THREE.Vector3(-hw,topY,frontCageZ-front*0.12),new THREE.Vector3(hw,topY,frontCageZ-front*0.12),0.026,cageMat);
+   tubeBetween(g,new THREE.Vector3(-hw,topY,rearCageZ),new THREE.Vector3(hw,0.45,rearCageZ),0.02,cageMat);
+   addPart(g);}
+  if(state.underglow!=='none'){const g=new THREE.Group();
+   const col=(partDef('underglow',state.underglow)||{}).color||0x9b30ff;
+   const glow=new THREE.Mesh(new THREE.PlaneGeometry(W+0.45,L*0.92),
+     new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.22,
+       blending:THREE.AdditiveBlending,depthWrite:false}));
+   glow.rotation.x=-Math.PI/2;glow.position.y=0.025;g.add(glow);
+   const pl=new THREE.PointLight(col,7,4.5);pl.position.y=0.3;g.add(pl);
+   addPart(g,true);}
+ }
+ /* ---- classic chrome / whitewalls / period accessories ---- */
+ if(isClassic){
+  if(state.chrome==='full'){const g=new THREE.Group();
+   for(const fz of[frontZ,rearZ]){const dir=Math.sign(fz)||1;
+     tube(g,0.045,bodyW*0.92,0,0.42,fz+dir*0.07,chrome,0,0,Math.PI/2);
+     for(const sx of[-1,1])box(g,0.09,0.2,0.06,sx*bodyW*0.3,0.44,fz+dir*0.1,chrome);}
+   for(const sx of[-1,1])box(g,0.015,0.035,(zHi-zLo)*0.98,sx*sideX,H*0.55,(zLo+zHi)/2,chrome);
+   addPart(g);}
+  if(tireDef.whitewall){const g=new THREE.Group();
+   const dia=((hp&&hp.wheelDia)||wheelDia)*(tireDef.dia/baseDia);
+   for(const c of centersAll){const sx=Math.sign(c.x)||1;
+     const ring=new THREE.Mesh(new THREE.TorusGeometry(dia*0.33,0.02,10,36),
+       M(0xf4f1e8,0.7,0));
+     ring.rotation.y=Math.PI/2;
+     ring.position.set(c.x+sx*(tireDef.width/2+0.004),dia/2,c.z);g.add(ring);}
+   addPart(g,true);}
+  if(state.fenderskirts){const g=new THREE.Group();
+   const dia=((hp&&hp.wheelDia)||wheelDia)*(tireDef.dia/baseDia);
+   for(const c of centersAll.filter(c=>Math.sign(c.z)!==front)){const sx=Math.sign(c.x)||1;
+     const skirt=new THREE.Mesh(new THREE.CylinderGeometry(dia/2+0.05,dia/2+0.05,0.035,28,1,false,0,Math.PI),accentMat);
+     skirt.rotation.z=Math.PI/2;skirt.rotation.y=sx>0?0:Math.PI;
+     skirt.position.set(c.x+sx*(tireDef.width/2+0.01),dia/2,c.z);g.add(skirt);}
+   addPart(g);}
+  if(state.continental){const g=new THREE.Group();
+   const dia=((hp&&hp.wheelDia)||wheelDia)*0.92;
+   const spare=new THREE.Mesh(new THREE.TorusGeometry(dia/2-0.09,0.09,14,36),black);
+   spare.position.set(0,0.66,rearZ-front*0.17);g.add(spare);
+   tube(g,dia*0.3,0.05,0,0.66,rearZ-front*0.2,chrome,Math.PI/2);
+   box(g,0.5,0.06,0.22,0,0.3,rearZ-front*0.08,dark);
+   addPart(g);}
+  if(state.vintagerack){const g=new THREE.Group(),wood=M(0x9a6b42,0.8,0);
+   for(let i=0;i<7;i++)box(g,roof.width*0.94,0.025,0.09,0,roof.y+0.07,
+     roofC-roofLen*0.4+roofLen*0.8*i/6,wood);
+   for(const sx of[-1,1])tube(g,0.018,roofLen*0.88,sx*roof.width*0.47,roof.y+0.13,roofC,chrome,Math.PI/2);
+   for(const sx of[-1,1])for(const zz of[roofC-roofLen*0.4,roofC+roofLen*0.4])
+     tube(g,0.014,0.1,sx*roof.width*0.47,roof.y+0.08,zz,chrome);
+   addPart(g);}
+  if(state.spotlights){const g=new THREE.Group();
+   for(const sx of[-1,1]){
+     tube(g,0.016,0.22,sx*sideX*0.84,hoodY+0.02,frontZ-front*0.42,chrome);
+     const lamp=new THREE.Mesh(new THREE.SphereGeometry(0.085,18,14),chrome);
+     lamp.position.set(sx*sideX*0.84,hoodY+0.16,frontZ-front*0.42);g.add(lamp);
+     tube(g,0.068,0.02,sx*sideX*0.84,hoodY+0.16,frontZ-front*0.35,lens,Math.PI/2);}
+   addPart(g);}
+ }
+ if(isOff&&liftM>0){const g=new THREE.Group(),red=M(0xb3202c,0.4,0.5);
    const centers=hp?hp.wheels:[{x:-0.82,z:1.4},{x:0.82,z:1.4},{x:-0.82,z:-1.4},{x:0.82,z:-1.4}];
    for(const c of centers){const x=c.x-Math.sign(c.x)*0.2;
      tube(g,0.045,0.52+liftM,x,0.48,c.z,red);
@@ -866,12 +1199,18 @@ async function refreshPartsInner(){const token=++partsToken;partsGroup.clear();
    addPart(g,true);}
  await Promise.all(jobs);updateBuild();}
 function buildLines(){const def=MODELS.find(m=>m.id===state.model),lines=[def.label,paintCodeText()];
+ const type=def.type||'offroad';
  const labels={bumper:'Bumper',rack:'Roof rack',wheels:'Wheels',tire:'Tires',lift:'Lift',
   grille:'Grille',skid:'Skid plate',slider:'Side protection',lights:'Lights',camp:'Camp',
-  decal:'Graphics',tint:'Window tint'};
- for(const cat of Object.keys(labels)){const p=partDef(cat,state[cat]);
-   if(p&&!['stock','none','265','0'].includes(p.id))lines.push(labels[cat]+': '+p.label);}
- for(const t of TOGGLES)if(state[t.id])lines.push(t.label);
+  decal:'Graphics',tint:'Window tint',wing:'Rear wing',splitter:'Front splitter',
+  skirt:'Side skirts',diffuser:'Rear diffuser',widebody:'Widebody',drop:'Lowering',
+  camber:'Camber',hood:'Hood',exhaust:'Exhaust',underglow:'Underglow',chrome:'Chrome'};
+ const typeCats={offroad:['bumper','rack','lift','grille','skid','slider','lights','camp'],
+  tuner:['wing','splitter','skirt','diffuser','widebody','drop','camber','hood','exhaust','underglow'],
+  classic:['chrome','drop','camber']}[type]||[];
+ for(const cat of['wheels','tire',...typeCats,'decal','tint']){const p=partDef(cat,state[cat]);
+   if(p&&!['stock','none','265','t255','c205','0'].includes(p.id))lines.push(labels[cat]+': '+p.label);}
+ for(const t of TOGGLES)if(state[t.id]&&(!t.types||t.types.includes(type)))lines.push(t.label);
  return lines;}
 function updateBuild(){const lines=buildLines();
  document.getElementById('buildlist').innerHTML=lines.length>2?
@@ -882,10 +1221,12 @@ function updateBuild(){const lines=buildLines();
 function btn(label,sub,onclick){const b=document.createElement('button');
  b.innerHTML=label+(sub?'<small>'+sub+'</small>':'');b.onclick=onclick;return b;}
 const modelBtns={},paintBtns={},partBtns={};
+const GROUP_EL={ '4runner':'models4',tacoma:'modelsTac',jeep:'modelsJeep',ford:'modelsFord',tuner:'modelsTuner',classic:'modelsClassic',trucks:'modelsTrucks',suv:'modelsSuv'};
+const TYPE_SUB={offroad:'Off-road · armor, rack, camp',tuner:'Tuner · aero & stance',classic:'Classic · chrome & whitewalls'};
 for(const m of MODELS){const grp=m.group||(m.id.startsWith('tac')?'tacoma':'4runner');
- const b=btn(m.label,grp==='jeep'?'Wrangler TJ · 4×4':grp==='tacoma'?'Tacoma pickup':'4Runner',()=>showModel(m.id));
+ const b=btn(m.label,TYPE_SUB[m.type||'offroad'],()=>showModel(m.id));
  modelBtns[m.id]=b;
- document.getElementById(grp==='jeep'?'modelsJeep':grp==='tacoma'?'modelsTac':'models4').appendChild(b);}
+ document.getElementById(GROUP_EL[grp]||'models4').appendChild(b);}
 for(const[name,hex]of PAINTS){const b=document.createElement('button');
  b.className='swatch';b.title=name;b.setAttribute('aria-label',name+' paint');
  b.style.background=hex||'linear-gradient(135deg,#fff 50%,#999 50%)';
@@ -908,14 +1249,16 @@ document.getElementById('copyhex').onclick=async e=>{
  catch(_){e.target.textContent=txt;}
  setTimeout(()=>e.target.textContent='Copy paint code',1600);};
 const PART_ROWS={bumper:'bumpers',rack:'racks',wheels:'wheels',tire:'tires',lift:'lifts',
- grille:'grilles',skid:'skids',slider:'sliders',lights:'lights',camp:'camp',decal:'decals',tint:'tints'};
+ grille:'grilles',skid:'skids',slider:'sliders',lights:'lights',camp:'camp',decal:'decals',tint:'tints',
+ wing:'wings',splitter:'splitters',skirt:'skirts',diffuser:'diffusers',widebody:'widebodys',
+ drop:'drops',camber:'cambers',hood:'hoods',exhaust:'exhausts',underglow:'underglows',chrome:'chromes'};
 for(const cat of Object.keys(PART_ROWS))for(const p of PARTS[cat]){
  const b=btn(p.label,p.sub||null,()=>{state[cat]=p.id;save();markButtons();
    if(cat==='tint')applyTint();else refreshParts();updateBuild();});
  partBtns[cat+':'+p.id]=b;document.getElementById(PART_ROWS[cat]).appendChild(b);}
 for(const t of TOGGLES){const b=btn(t.label,null,
   ()=>{state[t.id]=!state[t.id];save();markButtons();refreshParts();updateBuild();});
- partBtns['toggle:'+t.id]=b;document.getElementById('recovery').appendChild(b);}
+ partBtns['toggle:'+t.id]=b;document.getElementById(t.row||'recovery').appendChild(b);}
 function markButtons(){
  const mark=(b,on)=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');};
  for(const[id,b]of Object.entries(modelBtns))mark(b,state.model===id);
@@ -924,12 +1267,37 @@ function markButtons(){
  for(const[id,b]of Object.entries(finishBtns))mark(b,state.finish===id);
  for(const[key,b]of Object.entries(partBtns)){const[cat,id]=key.split(':');
    mark(b,cat==='toggle'?!!state[id]:state[cat]===id);}}
-/* category chips scroll only the control panel — the car never leaves the screen */
-for(const b of document.querySelectorAll('#catnav button'))
- b.onclick=()=>{for(const x of document.querySelectorAll('#catnav button'))
-    x.classList.toggle('on',x===b);
-   document.getElementById(b.dataset.go)
-   .scrollIntoView({behavior:'smooth',block:'start'});};
+/* ---- vehicle-type accessory system ----
+   Trucks/SUVs: armor, racks, camp, lights. Tuners: aero, stance,
+   performance. Classics: chrome, whitewalls, period gear. Sections,
+   category chips and type-filtered options switch with the vehicle. */
+function vehicleType(){const d=MODELS.find(m=>m.id===state.model);return (d&&d.type)||'offroad';}
+const TYPE_CATS={offroad:[['sec-armor','Armor'],['sec-roof','Roof & camp'],['sec-lights','Lights']],
+ tuner:[['sec-aero','Aero'],['sec-stance','Stance'],['sec-perf','Performance']],
+ classic:[['sec-classic','Classic trim'],['sec-stance','Stance']]};
+function applyVehicleType(){const type=vehicleType();
+ for(const el of document.querySelectorAll('[data-types]'))
+   el.style.display=el.dataset.types.split(' ').includes(type)?'':'none';
+ const nav=document.getElementById('catnav');nav.innerHTML='';
+ for(const[id,label]of[['sec-vehicle','Vehicle'],['sec-paint','Paint'],['sec-wheels','Wheels'],
+   ...(TYPE_CATS[type]||[]),['sec-style','Style']]){
+  const b=document.createElement('button');b.textContent=label;b.dataset.go=id;
+  b.onclick=()=>{for(const x of nav.children)x.classList.toggle('on',x===b);
+    document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});};
+  nav.appendChild(b);}
+ /* type-filtered options (wheels/tires/graphics/toggles) */
+ for(const cat of['wheels','tire','decal'])for(const p of PARTS[cat]){
+   const b=partBtns[cat+':'+p.id];if(b)b.style.display=(!p.types||p.types.includes(type))?'':'none';}
+ for(const t of TOGGLES){const b=partBtns['toggle:'+t.id];
+   if(b)b.style.display=(!t.types||t.types.includes(type))?'':'none';}
+ /* selections that don't exist for this type fall back to its defaults */
+ const tireDef=partDef('tire',state.tire);
+ if(!tireDef||(tireDef.types&&!tireDef.types.includes(type)))
+   state.tire={offroad:'265',tuner:'t255',classic:'c205'}[type];
+ const wheelDef=partDef('wheels',state.wheels);
+ if(wheelDef&&wheelDef.types&&!wheelDef.types.includes(type))state.wheels='stock';
+ const decalDef=partDef('decal',state.decal);
+ if(decalDef&&decalDef.types&&!decalDef.types.includes(type))state.decal='none';}
 /* camera presets, front-aware so Tacoma front is really the front */
 function setView(name){const def=MODELS.find(m=>m.id===state.model),front=def.front||1;
  const dist=(innerWidth<=860?11.5:9.2)*Math.max(0.8,def.len/4.83),t=controls.target;
@@ -955,6 +1323,7 @@ document.getElementById('resetbuild').onclick=()=>{
  const model=state.model;Object.assign(state,DEFAULT_STATE,{model});
  save();applyPaint();applyTint();markButtons();refreshParts();updateBuild();};
 markButtons();updateBuild();
+{const hf=document.querySelector('.home-foot span');if(hf)hf.textContent=MODELS.length+' vehicles';}
 const wantModel=new URLSearchParams(location.search).get('model');
 showModel(MODELS.some(m=>m.id===wantModel)?wantModel:
   MODELS.some(m=>m.id===state.model)?state.model:'ours');
@@ -980,11 +1349,11 @@ document.getElementById('modelsearch').addEventListener('input',e=>{
  const q=e.target.value.trim().toLowerCase();let any=false;
  for(const m of MODELS){const show=!q||m.label.toLowerCase().includes(q);
   modelBtns[m.id].style.display=show?'':'none';any=any||show;}
- for(const[id,label]of[['models4','Toyota 4Runner'],['modelsTac','Toyota Tacoma'],['modelsJeep','Jeep']]){
+ for(const id of Object.values(GROUP_EL)){
   const grid=document.getElementById(id);
   const vis=[...grid.children].some(b=>b.style.display!=='none');
   grid.style.display=vis?'':'none';
   grid.previousElementSibling.style.display=vis?'':'none';}
  document.getElementById('nomatch').style.display=any?'none':'block';});
-window.__modmode={state,showModel,refreshParts,applyPaint,applyTint,updateBuild,setView,markButtons,scene,camera,truckGroup,partsGroup,points,renderer,THREE,MODELS,get stockWheelNodes(){return stockWheelNodes;},get hardpoints(){return HARDPOINTS;},enterBuilder};
+window.__modmode={state,showModel,vehicleType,applyVehicleType,refreshParts,applyPaint,applyTint,updateBuild,setView,markButtons,scene,camera,truckGroup,partsGroup,points,renderer,THREE,MODELS,get stockWheelNodes(){return stockWheelNodes;},get hardpoints(){return HARDPOINTS;},enterBuilder};
 </script></body></html>
