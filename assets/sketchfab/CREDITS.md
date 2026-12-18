@@ -32,4 +32,6 @@ All models below were downloaded from Sketchfab under CC BY 4.0 (Creative Common
 | `2005-4runner-mk4.glb` | Toyota 4Runner (Mk4) 2005 | [Nieve5677](https://sketchfab.com/iori308408) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/toyota-4runner-mk4-2005-8e96408b838e42c4821d16373abea0be | 6.41 MB | simplified ~1.04M->211k tris, quantized (phone) |
 | `2001-tacoma-double-cab.glb` | Toyota Tacoma Double Cab Limited 2001 | [Nieve5677](https://sketchfab.com/iori308408) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/toyota-tacoma-double-cab-limited-2001-b924067a9344490b836d5cdd04308f9c | 5.14 MB | simplified ~945k->181k tris, quantized (phone) |
 
+| `1997-jeep-wrangler.glb` | Jeep wrangler 1997 Reworked | [MojoLeeDa](https://sketchfab.com/moco80) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/jeep-wrangler-1997-reworked-00e6dba30cdd47eeb37a5a0a4d79d084 | 9.97 MB | turntable removed, simplified ~663k->229k tris, textures 768px WebP, quantized (from 54.33 MB) |
+
 Also in this repo: "Offroad Truck Wheel" by andersonfo, CC BY 4.0 via Sketchfab (`assets/offroad-wheel.glb`, rescaled).

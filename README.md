@@ -1,6 +1,6 @@
 # ModMode
 
-Custom truck builder in 3D: pick a 4Runner or Tacoma, then paint, wheels/tires,
+Custom truck builder in 3D: pick a 4Runner, Tacoma or Jeep Wrangler, then paint, wheels/tires,
 lift, bumpers, rack, lights, sliders, skid, grille, snorkel, winch, camp gear,
 decals and tint — car stays on screen, controls on the right (bottom sheet on
 phones). Drag to orbit, pinch to zoom.
@@ -28,4 +28,4 @@ Three.js (MIT) is vendored under `vendor/`; no CDN needed.
 Sketchfab CC BY parts/vehicles: see `assets/sketchfab/CREDITS.md` for authors, licenses, sources.
 ## Live website
 
-**https://opensourcerulesz.github.io/modmode-app/** — full custom mod site for the eye-pick 4Runner, Sketchfab CC BY 4Runners and Tacomas. Credits: `assets/sketchfab/CREDITS.md`.
+**https://opensourcerulesz.github.io/modmode-app/** — full custom mod site for the eye-pick 4Runner, Sketchfab CC BY 4Runners, Tacomas and a Jeep Wrangler TJ. Credits: `assets/sketchfab/CREDITS.md`.

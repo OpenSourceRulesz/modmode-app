@@ -2,143 +2,247 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ModMode — custom truck builder</title>
-<meta name="description" content="ModMode: build your custom 4Runner or Tacoma — paint, wheels, lift, bumpers, rack, lights, camp gear and more, live in 3D.">
+<meta name="description" content="ModMode: build your custom 4Runner, Tacoma or Jeep Wrangler — paint, wheels, lift, bumpers, racks, lights and camp gear, live in 3D. Work in progress.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23dc2626'/><text x='50' y='72' font-size='64' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>M</text></svg>">
 <style>
+/* Astryx discipline applied to vanilla stack: token system first,
+   component-first, no scattered hex/px in components below. */
 :root{
- --bg:#0b0f14;--bay:#121922;--panel:#10161f;--card:#161f2a;--card2:#1c2733;
- --line:#ffffff1f;--line2:#ffffff38;--text:#f2f5f8;--muted:#a7b4c0;--faint:#7e8c99;
- --accent:#dc2626;--accent-hi:#f04444;--accent-soft:#dc26262b;--amber:#f5b544;
- --r-lg:18px;--r-md:13px;--r-pill:999px;
- --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --bg-0:#070a0e;--bg-1:#0b1016;--bg-2:#101722;--bg-3:#16202d;
+ --surface:#121a25;--surface-2:#182231;--surface-3:#1f2b3c;
+ --stroke:#ffffff1a;--stroke-2:#ffffff33;
+ --text-1:#f4f7fa;--text-2:#aebbc8;--text-3:#7d8b9a;
+ --accent:#e02b2b;--accent-hi:#ff4545;--accent-soft:#e02b2b26;--accent-ink:#fff;
+ --amber:#f5b544;--amber-soft:#f5b5441c;--ok:#3ecf8e;
+ --r-sm:10px;--r-md:14px;--r-lg:20px;--r-pill:999px;
+ --sp-1:6px;--sp-2:10px;--sp-3:14px;--sp-4:20px;--sp-5:28px;
+ --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+ --display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
- --shadow:0 14px 36px #000a;
+ --shadow-lg:0 24px 60px #000000b3;--shadow-md:0 12px 32px #00000080;
+ --ease:cubic-bezier(.22,.9,.3,1);
 }
 *{box-sizing:border-box}html,body{height:100%}
-body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);overflow:hidden;-webkit-font-smoothing:antialiased}
-#app{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100dvh}
-#bay{position:sticky;top:0;height:100dvh;min-height:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1a2531 0%,var(--bay) 62%)}
+body{margin:0;font-family:var(--font);background:var(--bg-0);color:var(--text-1);
+ overflow:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--accent);color:var(--accent-ink)}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 408px;height:100dvh}
+/* ---------- bay ---------- */
+#bay{position:sticky;top:0;height:100dvh;min-height:0;overflow:hidden;
+ background:radial-gradient(130% 95% at 50% -10%,#223144 0%,#141d29 46%,var(--bg-1) 100%)}
+#bay::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:radial-gradient(90% 70% at 50% 42%,transparent 55%,#00000059 100%)}
 canvas{display:block;touch-action:none}
-header{position:absolute;top:0;left:0;right:0;padding:18px 20px;pointer-events:none;background:linear-gradient(#05080cd9,transparent);z-index:3;display:flex;align-items:flex-start;gap:14px}
+header{position:absolute;top:0;left:0;right:0;padding:var(--sp-4) var(--sp-4) var(--sp-5);
+ pointer-events:none;z-index:3;display:flex;align-items:flex-start;gap:var(--sp-3);
+ background:linear-gradient(#05080cd9,transparent)}
 .brand{flex:1;min-width:0}
-h1{margin:0;font-size:27px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;line-height:1}
-h1 .mode{color:var(--accent-hi)}
-header p{margin:5px 0 0;color:var(--muted);font-size:13px}
-.wip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--amber);border:1px solid #f5b54455;background:#f5b5441a;border-radius:var(--r-pill);padding:4px 10px;white-space:nowrap}
-.wip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber);animation:pulse 1.8s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.3}}
+.logo{margin:0;font-family:var(--display);font-size:26px;font-weight:900;
+ letter-spacing:.14em;text-transform:uppercase;line-height:1}
+.logo .mode{color:var(--accent-hi)}
+header p{margin:6px 0 0;color:var(--text-2);font-size:13px;letter-spacing:.01em}
+.wip{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:800;
+ letter-spacing:.14em;text-transform:uppercase;color:var(--amber);
+ border:1px solid #f5b54459;background:var(--amber-soft);border-radius:var(--r-pill);
+ padding:5px 11px;white-space:nowrap}
+.wip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber);
+ animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
 #homebtn{pointer-events:auto}
-#vehiclechip{position:absolute;left:16px;bottom:16px;z-index:3;background:#0b1016e6;border:1px solid var(--line2);border-left:3px solid var(--accent);border-radius:var(--r-md);padding:9px 13px;font-weight:700;font-size:14px;backdrop-filter:blur(8px)}
-#status{position:absolute;top:96px;left:20px;font-family:var(--mono);font-size:12px;color:var(--amber);z-index:3;text-shadow:0 1px 4px #000;max-width:70%}
-#replay{position:absolute;right:12px;top:88px;z-index:3}
-#views{position:absolute;right:12px;bottom:16px;z-index:3;display:flex;gap:6px}
-#views button{padding:8px 12px;font-size:13px;border-radius:var(--r-pill);background:#0b1016d9;backdrop-filter:blur(8px)}
-#panel{height:100dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border-left:1px solid var(--line);padding:18px 16px 28px;scrollbar-width:thin;scrollbar-color:#33414f transparent}
-#panel h2{font-size:12px;margin:0;color:var(--muted);text-transform:uppercase;letter-spacing:.13em;font-weight:800}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
-.panel-head strong{font-size:20px;font-weight:800;letter-spacing:.01em}
+#vehiclechip{position:absolute;left:var(--sp-4);bottom:var(--sp-4);z-index:3;
+ display:flex;align-items:center;gap:9px;background:#0a0f16e0;border:1px solid var(--stroke-2);
+ border-radius:var(--r-pill);padding:9px 15px 9px 12px;font-weight:750;font-size:14px;
+ backdrop-filter:blur(10px);box-shadow:var(--shadow-md)}
+#vehiclechip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent-hi);
+ box-shadow:0 0 0 4px var(--accent-soft)}
+#status{position:absolute;top:100px;left:var(--sp-4);font-family:var(--mono);font-size:12px;
+ color:var(--amber);z-index:3;text-shadow:0 1px 6px #000;max-width:68%}
+#replay{position:absolute;right:var(--sp-3);top:92px;z-index:3}
+#views{position:absolute;right:var(--sp-3);bottom:var(--sp-4);z-index:3;display:flex;gap:2px;
+ background:#0a0f16d9;border:1px solid var(--stroke);border-radius:var(--r-pill);
+ padding:3px;backdrop-filter:blur(10px)}
+#views button{padding:7px 13px;font-size:12.5px;min-height:36px;border:0;border-radius:var(--r-pill);
+ background:transparent;color:var(--text-2);font-weight:700}
+#views button:hover{color:var(--text-1);background:#ffffff14}
+#views button.on{background:var(--surface-3);color:var(--text-1);box-shadow:none}
+/* ---------- buttons / inputs ---------- */
+button{position:relative;padding:11px 13px;min-height:46px;border-radius:var(--r-md);
+ border:1px solid var(--stroke);background:var(--surface-2);color:var(--text-1);
+ font-family:var(--font);font-size:14px;font-weight:650;cursor:pointer;text-align:left;
+ transition:border-color .18s var(--ease),background .18s var(--ease),transform .12s var(--ease)}
+button:hover{border-color:var(--stroke-2);background:var(--surface-3)}
+button:active{transform:scale(.985)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+button.on{background:var(--accent-soft);border-color:var(--accent-hi);
+ box-shadow:inset 0 0 0 1px var(--accent-hi)}
+button.on::after{content:"✓";position:absolute;top:6px;right:8px;font-size:11px;font-weight:900;
+ color:var(--accent-ink);background:var(--accent);width:17px;height:17px;border-radius:50%;
+ display:grid;place-items:center;line-height:1}
+#views button.on::after,#catnav button.on::after,.home-cta button::after,.summary-actions button::after{display:none}
+button small{display:block;font-size:11px;font-weight:550;color:var(--text-3);margin-top:3px;
+ letter-spacing:.02em}
+.swatch{width:46px;height:46px;min-height:46px;border-radius:50%;padding:0;border:2px solid #ffffff40}
+.swatch.on{border-color:#fff;outline:3px solid var(--accent);box-shadow:var(--shadow-md)}
+.swatch.on::after{display:none}
+input[type=search],input[type=text]{background:var(--bg-1);color:var(--text-1);
+ border:1px solid var(--stroke-2);border-radius:var(--r-md);font-family:var(--font)}
+/* ---------- panel ---------- */
+#panel{height:100dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg-1);
+ border-left:1px solid var(--stroke);padding:var(--sp-4) var(--sp-3) var(--sp-5);
+ scrollbar-width:thin;scrollbar-color:#2c3a4a transparent}
+#panel h2{font-size:11.5px;margin:0;color:var(--text-2);text-transform:uppercase;
+ letter-spacing:.16em;font-weight:850}
+.panel-head{display:flex;align-items:center;gap:var(--sp-2);margin:2px 2px 4px}
+.panel-head strong{font-size:21px;font-weight:850;letter-spacing:.01em;flex:1}
 #buildcount{font-family:var(--mono);font-size:12px;color:var(--amber)}
-#catnav{position:sticky;top:-18px;z-index:4;display:flex;gap:6px;overflow-x:auto;padding:14px 0 10px;margin:0 -2px 6px;background:#10161ff0;backdrop-filter:blur(10px);scrollbar-width:none}
+#catnav{position:sticky;top:calc(-1*var(--sp-4));z-index:4;display:flex;gap:6px;overflow-x:auto;
+ padding:14px 2px 10px;margin:0 -2px 4px;background:#0b1016f2;backdrop-filter:blur(12px);
+ scrollbar-width:none}
 #catnav::-webkit-scrollbar{display:none}
-#catnav button{white-space:nowrap;padding:8px 13px;border-radius:var(--r-pill);font-size:13px;font-weight:650;min-height:38px}
-.card{border:1px solid var(--line);background:linear-gradient(180deg,var(--card2),var(--card));border-radius:var(--r-lg);padding:15px;margin:12px 0;scroll-margin-top:104px}
-.card>h2{margin-bottom:12px;display:flex;align-items:center;gap:8px}
-.card>h2::after{content:"";flex:1;height:1px;background:var(--line)}
-.group-label{font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--amber);margin:14px 0 8px}
+#catnav button{white-space:nowrap;padding:8px 14px;border-radius:var(--r-pill);font-size:13px;
+ font-weight:700;min-height:38px;color:var(--text-2)}
+#catnav button.on{background:var(--accent);border-color:var(--accent-hi);color:var(--accent-ink);
+ box-shadow:none}
+.card{border:1px solid var(--stroke);background:linear-gradient(180deg,var(--surface-2),var(--surface));
+ border-radius:var(--r-lg);padding:var(--sp-3);margin:12px 0;scroll-margin-top:108px}
+.card>h2{margin-bottom:12px;display:flex;align-items:center;gap:9px}
+.card>h2::before{content:"";width:18px;height:2px;background:var(--accent);border-radius:2px}
+.card>h2::after{content:"";flex:1;height:1px;background:var(--stroke)}
+.group-label{font-size:10.5px;font-weight:850;letter-spacing:.15em;text-transform:uppercase;
+ color:var(--amber);margin:16px 0 8px}
 .group-label:first-of-type{margin-top:0}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-button{padding:10px 12px;min-height:44px;border-radius:var(--r-md);border:1px solid var(--line);background:#212c38;color:var(--text);font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;text-align:left;transition:border-color .18s,background .18s,transform .18s}
-button:hover{border-color:var(--line2);background:#27333f}
-button:active{transform:scale(.985)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-button.on{background:var(--accent-soft);border-color:var(--accent-hi);box-shadow:inset 0 0 0 1px var(--accent-hi)}
-button small{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:2px}
-.swatch{width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;border:2px solid #ffffff44}
-.swatch.on{border-color:#fff;outline:3px solid var(--accent);box-shadow:none}
-#credit,#note{font-size:12px;color:var(--faint);line-height:1.55;margin-top:10px}
-#modelsearch{width:100%;padding:12px 14px;margin-bottom:12px;border-radius:var(--r-md);border:1px solid var(--line2);background:#0d131b;color:var(--text);font-family:var(--font);font-size:15px}
-#modelsearch::placeholder{color:var(--faint)}
-#nomatch{display:none;font-size:13px;color:var(--muted);padding:6px 2px}
+#credit,#note{font-size:12px;color:var(--text-3);line-height:1.6;margin-top:11px}
+#modelsearch{width:100%;padding:13px 15px;margin-bottom:13px;font-size:15px}
+#modelsearch::placeholder{color:var(--text-3)}
+#nomatch{display:none;font-size:13px;color:var(--text-2);padding:6px 2px}
 .paint-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-.paint-tools input[type=color]{width:52px;height:44px;border:1px solid var(--line2);border-radius:var(--r-md);background:#212c38;padding:4px;cursor:pointer}
-.paint-tools input[type=text]{width:118px;padding:11px;border-radius:var(--r-md);border:1px solid var(--line2);background:#0d131b;color:var(--text);font-family:var(--mono);font-size:15px;text-transform:uppercase}
+.paint-tools input[type=color]{width:54px;height:46px;border:1px solid var(--stroke-2);
+ border-radius:var(--r-md);background:var(--surface-2);padding:4px;cursor:pointer}
+.paint-tools input[type=text]{width:120px;padding:12px;font-family:var(--mono);
+ font-size:15px;text-transform:uppercase}
 #paintcode{font-family:var(--mono);font-size:12.5px;color:var(--amber);width:100%}
 .finishrow{margin-top:10px}
 a{color:#8fc3ee}
-#buildsummary{position:sticky;bottom:-28px;margin:16px -16px -28px;padding:15px 16px calc(15px + env(safe-area-inset-bottom));background:#0a0f16f5;border-top:2px solid var(--accent);backdrop-filter:blur(12px);z-index:5}
-#buildsummary h2{color:var(--text);margin-bottom:6px}
-#buildlist{font-size:13px;color:var(--muted);line-height:1.55;max-height:112px;overflow:auto}
-.summary-actions{display:flex;gap:8px;margin-top:11px}.summary-actions button{flex:1;text-align:center}
-#copylink{background:var(--accent);border-color:var(--accent-hi);color:#fff;font-weight:750}
+#buildsummary{position:sticky;bottom:calc(-1*var(--sp-5));margin:16px calc(-1*var(--sp-3)) calc(-1*var(--sp-5));
+ padding:15px var(--sp-3) calc(15px + env(safe-area-inset-bottom));
+ background:#090e15f7;border-top:2px solid var(--accent);backdrop-filter:blur(14px);z-index:5}
+#buildsummary h2{color:var(--text-1);margin-bottom:7px}
+#buildlist{font-size:13px;color:var(--text-2);line-height:1.6;max-height:112px;overflow:auto}
+.summary-actions{display:flex;gap:8px;margin-top:12px}
+.summary-actions button{flex:1;text-align:center;font-weight:750}
+#copylink{background:var(--accent);border-color:var(--accent-hi);color:var(--accent-ink)}
 #copylink:hover{background:var(--accent-hi)}
-footer{font-size:12px;color:var(--faint);line-height:1.65;border-top:1px solid var(--line);margin-top:22px;padding-top:15px}
-/* ---- home landing ---- */
-#home{position:fixed;inset:0;z-index:20;display:flex;align-items:center;
- background:linear-gradient(90deg,#070b10f2 0%,#070b10d9 46%,#070b1040 78%,transparent 100%)}
+footer{font-size:12px;color:var(--text-3);line-height:1.7;border-top:1px solid var(--stroke);
+ margin-top:22px;padding-top:15px}
+.scan-steps{margin:0;padding-left:20px;font-size:13.5px;line-height:1.7;color:var(--text-2)}
+.scan-steps b{color:var(--text-1)}
+/* ---------- home ---------- */
+#home{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
+ background:linear-gradient(90deg,#06090ee6 0%,#06090eb8 42%,#06090e38 72%,transparent 100%)}
+#home::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+ background:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);
+ background-size:72px 72px;
+ mask-image:linear-gradient(90deg,#000 0%,transparent 72%)}
 #home[hidden]{display:none}
-/* landing is clean: builder chrome hides until you enter */
 body.home-open #app{grid-template-columns:minmax(0,1fr)}
 body.home-open #panel{display:none}
-body.home-open header,body.home-open #status,body.home-open #replay,body.home-open #views,body.home-open #vehiclechip{visibility:hidden}
-.home-inner{max-width:560px;padding:32px 28px 32px max(28px,6vw)}
-.home-inner .wip{margin-bottom:18px}
-.home-logo{font-size:clamp(44px,8vw,72px);font-weight:900;letter-spacing:.05em;text-transform:uppercase;line-height:.95;margin:0}
-.home-logo .mode{color:var(--accent-hi)}
-.home-tag{font-size:clamp(17px,2.6vw,21px);line-height:1.45;color:var(--text);margin:16px 0 0;font-weight:600}
-.home-sub{font-size:15px;line-height:1.6;color:var(--muted);margin:10px 0 0}
-.home-steps{display:flex;gap:14px;margin:24px 0 4px;flex-wrap:wrap}
-.home-steps div{font-size:12.5px;color:var(--muted);line-height:1.45;max-width:136px}
-.home-steps b{display:block;font-family:var(--mono);color:var(--accent-hi);font-size:13px;margin-bottom:3px}
-.home-cta{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
-.home-cta button{min-height:54px;padding:14px 22px;font-size:16px;font-weight:750;border-radius:15px;text-align:center}
-#cta-search{background:var(--accent);border-color:var(--accent-hi);color:#fff}
+body.home-open header,body.home-open #status,body.home-open #replay,
+body.home-open #views,body.home-open #vehiclechip{visibility:hidden}
+.home-top{position:relative;display:flex;align-items:center;gap:var(--sp-3);
+ padding:var(--sp-4) max(var(--sp-4),4vw)}
+.home-top .logo{flex:1;font-size:21px}
+.home-main{position:relative;flex:1;display:flex;align-items:center;min-height:0}
+.home-inner{max-width:620px;padding:var(--sp-3) var(--sp-4) var(--sp-4) max(var(--sp-4),4vw)}
+.home-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.home-eyebrow .rule{width:44px;height:2px;background:var(--accent);border-radius:2px}
+.home-eyebrow span:last-child{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;
+ text-transform:uppercase;color:var(--text-2)}
+.home-head{font-family:var(--display);font-size:clamp(40px,5.6vw,62px);font-weight:900;
+ line-height:1.02;letter-spacing:-.015em;margin:0}
+.home-head em{font-style:normal;color:var(--accent-hi)}
+.home-sub{font-size:clamp(15.5px,1.9vw,18px);line-height:1.62;color:var(--text-2);
+ margin:18px 0 0;max-width:52ch}
+.home-sub b{color:var(--text-1)}
+.home-cta{display:flex;gap:11px;margin-top:28px;flex-wrap:wrap}
+.home-cta button{min-height:56px;padding:15px 24px;font-size:16px;font-weight:800;
+ border-radius:16px;text-align:center;display:inline-flex;align-items:center;gap:10px}
+.home-cta svg{width:19px;height:19px;flex:none}
+#cta-search{background:var(--accent);border-color:var(--accent-hi);color:var(--accent-ink);
+ box-shadow:0 14px 34px #e02b2b45}
 #cta-search:hover{background:var(--accent-hi)}
-#cta-scan{background:#ffffff14;border-color:var(--line2);backdrop-filter:blur(8px)}
-.home-stats{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:22px;letter-spacing:.04em}
-.scan-steps{margin:0;padding-left:20px;font-size:13.5px;line-height:1.65;color:var(--muted)}
-.scan-steps b{color:var(--text)}
+#cta-scan{background:#ffffff12;border-color:var(--stroke-2);backdrop-filter:blur(10px)}
+.home-garage{margin-top:30px}
+.home-garage p{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+ color:var(--text-3);margin:0 0 10px}
+.home-chips{display:flex;flex-wrap:wrap;gap:8px}
+.home-chips button{min-height:40px;padding:9px 15px;border-radius:var(--r-pill);font-size:13.5px;
+ font-weight:700;background:#0d141ee0;backdrop-filter:blur(8px)}
+.home-chips button b{color:var(--amber);font-family:var(--mono);font-weight:700;margin-left:5px}
+.home-foot{position:relative;display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;
+ padding:var(--sp-3) max(var(--sp-4),4vw) calc(var(--sp-4) + env(safe-area-inset-bottom));
+ font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}
+.home-foot .dot{width:4px;height:4px;border-radius:50%;background:var(--text-3)}
+.home-live{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--text-2);
+ text-transform:none;letter-spacing:.02em;font-family:var(--font);font-size:13px;font-weight:650}
+.home-live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);
+ box-shadow:0 0 0 4px #3ecf8e2b;animation:pulse 2.2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(max-width:860px){
  #app{display:flex;flex-direction:column;height:100dvh}
- #bay{flex:0 0 52dvh;height:52dvh;position:relative}
- #panel{flex:1;height:auto;min-height:0;border-left:0;border-top:1px solid var(--line2);border-radius:22px 22px 0 0;margin-top:-14px;z-index:6;padding-top:14px;box-shadow:0 -14px 36px #000a}
- header{padding:13px 14px}h1{font-size:21px}header p{font-size:12px}
- #status{top:80px;left:14px}#replay{top:74px;padding:8px 10px;font-size:13px;min-height:40px}
- #vehiclechip{left:12px;bottom:26px;font-size:13px}#views{right:10px;bottom:24px}
- #views button{padding:7px 10px;font-size:12px;min-height:38px}
+ #bay{flex:0 0 50dvh;height:50dvh;position:relative}
+ #panel{flex:1;height:auto;min-height:0;border-left:0;border-top:1px solid var(--stroke-2);
+  border-radius:24px 24px 0 0;margin-top:-16px;z-index:6;padding-top:14px;box-shadow:0 -16px 40px #000c}
+ header{padding:13px 14px var(--sp-4)}.logo{font-size:20px}header p{font-size:12px}
+ #status{top:82px;left:14px}#replay{top:76px;padding:8px 11px;font-size:13px;min-height:40px}
+ #vehiclechip{left:12px;bottom:28px;font-size:13px}#views{right:10px;bottom:26px}
+ #views button{padding:6px 10px;font-size:12px;min-height:34px}
  #buildlist{max-height:52px}#buildsummary{padding-top:11px}
  body.home-open #bay{flex:1;height:100dvh}
- #home{align-items:flex-end;background:linear-gradient(0deg,#070b10f5 0%,#070b10d9 52%,#070b1033 82%,transparent 100%)}
- .home-inner{padding:24px 20px calc(26px + env(safe-area-inset-bottom));max-width:none;width:100%}
- .home-steps{gap:12px;margin-top:18px}
- .home-cta button{flex:1}
+ #home{background:linear-gradient(0deg,#06090ef5 0%,#06090ed6 46%,#06090e4d 78%,transparent 100%)}
+ #home::before{mask-image:linear-gradient(0deg,#000 0%,transparent 70%)}
+ .home-top{padding:14px 16px}
+ .home-main{align-items:flex-end}
+ .home-inner{padding:10px 18px 4px;max-width:none;width:100%}
+ .home-head{font-size:clamp(36px,10.5vw,46px)}
+ .home-sub{font-size:15px;margin-top:13px}
+ .home-cta{margin-top:20px}.home-cta button{flex:1;justify-content:center;min-height:54px}
+ .home-garage{margin-top:20px}
+ .home-foot{padding:12px 18px calc(14px + env(safe-area-inset-bottom))}
+ .home-live{display:none}
 }
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 </head><body class="home-open">
 <div id="home" role="dialog" aria-label="ModMode home">
-<div class="home-inner">
-<span class="wip">Work in progress</span>
-<p class="home-logo">Mod<span class="mode">Mode</span></p>
-<p class="home-tag">See your truck, modded — before you spend a dollar.</p>
-<p class="home-sub">Pick your 4Runner or Tacoma, or scan your own. Swap paint, wheels, lift, bumpers, racks and camp gear in real 3D, then share the build with one link.</p>
-<div class="home-steps">
-<div><b>01</b>Search for your car, or scan it with your phone</div>
-<div><b>02</b>Mod it live — parts snap to measured hardpoints</div>
-<div><b>03</b>Share the exact build with a single link</div>
-</div>
+<div class="home-top"><p class="logo">Mod<span class="mode">Mode</span></p>
+<span class="wip">Work in progress</span></div>
+<div class="home-main"><div class="home-inner">
+<div class="home-eyebrow"><span class="rule"></span><span>The custom truck garage</span></div>
+<h1 class="home-head">See your truck,<br><em>modded</em> — before<br>you spend a dollar.</h1>
+<p class="home-sub">Pick your <b>4Runner, Tacoma or Wrangler</b> — or scan your own. Swap paint,
+wheels, lift, bumpers, racks and camp gear in real 3D, then share the exact build with one link.</p>
 <div class="home-cta">
-<button id="cta-search">Search for your car</button>
-<button id="cta-scan">Scan your car</button>
+<button id="cta-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Search for your car</button>
+<button id="cta-scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan your car</button>
 </div>
-<p class="home-stats">10 VEHICLES · 40+ MODS · FREE · NO SIGN-UP</p>
+<div class="home-garage"><p>In the garage now</p>
+<div class="home-chips">
+<button data-q="4runner">Toyota 4Runner<b>8</b></button>
+<button data-q="tacoma">Toyota Tacoma<b>2</b></button>
+<button data-q="jeep">Jeep Wrangler<b>1</b></button>
 </div></div>
+</div></div>
+<div class="home-foot"><span>11 vehicles</span><span class="dot"></span><span>40+ mods</span>
+<span class="dot"></span><span>Free</span><span class="dot"></span><span>No sign-up</span>
+<span class="home-live">Live 3D bay — <span id="home-vehicle">loading…</span></span></div>
+</div>
 <script>/* shared build links open straight in the builder, no landing */
 if(location.search){document.getElementById('home').hidden=true;document.body.classList.remove('home-open');}</script>
 <div id="app">
 <section id="bay" aria-label="3D truck bay">
-<header><div class="brand"><h1>Mod<span class="mode">Mode</span></h1>
+<header><div class="brand"><p class="logo">Mod<span class="mode">Mode</span></p>
 <p>Build it your way. Drag to orbit, pinch to zoom.</p></div>
 <span class="wip">Work in progress</span>
 <button id="homebtn" aria-label="Back to home">Home</button></header>
@@ -165,10 +269,11 @@ if(location.search){document.getElementById('home').hidden=true;document.body.cl
 <div class="row" style="margin-top:10px"><button id="scan-pick">Pick closest model</button></div></section>
 
 <section class="card" id="sec-vehicle"><h2>Vehicle</h2>
-<input type="search" id="modelsearch" placeholder="Search — try 2015, Mk3, Tacoma…" aria-label="Search vehicles">
+<input type="search" id="modelsearch" placeholder="Search — try 2015, Mk3, Tacoma, Jeep…" aria-label="Search vehicles">
 <div id="nomatch">No match yet — more cars are being added. Try a year or generation.</div>
 <div class="group-label">Toyota 4Runner</div><div class="grid2" id="models4"></div>
 <div class="group-label">Toyota Tacoma</div><div class="grid2" id="modelsTac"></div>
+<div class="group-label">Jeep</div><div class="grid2" id="modelsJeep"></div>
 <div id="credit"></div></section>
 
 <section class="card" id="sec-paint"><h2>Paint &amp; finish</h2><div class="row" id="paints"></div>
@@ -206,7 +311,7 @@ if(location.search){document.getElementById('home').hidden=true;document.body.cl
 <a href="assets/sketchfab/CREDITS.md">assets/sketchfab/CREDITS.md</a> ·
 <a href="https://github.com/OpenSourceRulesz/modmode-app">source on GitHub</a>.<br>
 “Offroad Truck Wheel” by andersonfo, CC BY 4.0 via Sketchfab (rescaled). Eye-pick shell: ModMode generated prototype from photos of the owner's 2024 4Runner SR5.<br>
-Toyota, 4Runner, Tacoma, TRD, ARB, SDC and other brand/model names belong to their owners; the CC BY licenses cover the 3D models, not trademarks. Visual previews only.
+Toyota, 4Runner, Tacoma, TRD, Jeep, Wrangler, ARB, SDC and other brand/model names belong to their owners; the CC BY licenses cover the 3D models, not trademarks. Visual previews only.
 </footer>
 
 <div id="buildsummary"><h2>Your build</h2><div id="buildlist">Stock build.</div>
@@ -296,7 +401,9 @@ const MODELS=[
  {id:'mk4b',label:'2005 4Runner Mk4',url:'assets/sketchfab/2005-4runner-mk4.glb',len:4.80,
   credit:'“Toyota 4Runner (Mk4) 2005” by Nieve5677, CC BY 4.0 via Sketchfab.'},
  {id:'tac01',label:'2001 Tacoma Double Cab · pickup',url:'assets/sketchfab/2001-tacoma-double-cab.glb',len:5.29,
-  credit:'“Toyota Tacoma Double Cab Limited 2001” by Nieve5677, CC BY 4.0 via Sketchfab.'}];
+  credit:'“Toyota Tacoma Double Cab Limited 2001” by Nieve5677, CC BY 4.0 via Sketchfab.'},
+ {id:'jeep97',label:'1997 Jeep Wrangler TJ',url:'assets/sketchfab/1997-jeep-wrangler.glb',len:3.88,group:'jeep',
+  credit:'“Jeep wrangler 1997 Reworked” by MojoLeeDa, CC BY 4.0 via Sketchfab (turntable removed, simplified for web).'}];
 const PAINTS=[['Original',null],['White','#f4f6f8'],['Black','#15181c'],['Red','#b3202c'],
  ['Blue','#2456a6'],['Green','#2e5d43'],['Gray','#7a828c'],['Tan','#c2a878']];
 const PARTS={
@@ -421,7 +528,7 @@ function collectBodyMats(root){const seen=new Set(),all=[];glassMats=[];
      alphaMap:m.alphaMap||null,vertexColors:!!m.vertexColors,flatShading:!!m.flatShading,
      envMapIntensity:m.envMapIntensity??1});
      phys.name=m.name;
-     phys.userData.origColor=(m.userData.origColor||m.color).clone();
+     phys.userData.origColor=(m.userData.origColor||m.color).clone();phys.userData.origMap=m.map||null;
      upgraded.set(m,phys);}
    return upgraded.get(m);};
   o.material=Array.isArray(o.material)?o.material.map(swap):swap(o.material);});
@@ -435,7 +542,9 @@ const FINISH_PROPS={
  matte:{metalness:0.0,roughness:0.72,clearcoat:0,clearcoatRoughness:0.6,iridescence:0,envMapIntensity:1.0}};
 function applyPaint(){const f=FINISH_PROPS[state.finish]||FINISH_PROPS.gloss;
  for(const m of bodyMats){if(!m.color)continue;
-  if(state.paint)m.color.set(state.paint);else if(m.userData.origColor)m.color.copy(m.userData.origColor);
+  if(state.paint){m.color.set(state.paint);if(m.map){m.map=null;m.needsUpdate=true;}}
+  else{if(m.userData.origColor)m.color.copy(m.userData.origColor);
+   if(m.userData.origMap&&!m.map){m.map=m.userData.origMap;m.needsUpdate=true;}}
   Object.assign(m,f);m.needsUpdate=true;}
  updatePaintCode();}
 function applyTint(){const levels={none:null,light:0.55,dark:0.28,limo:0.1};
@@ -455,10 +564,52 @@ function updatePaintCode(){const el=document.getElementById('paintcode');
  if(state.paint){if(hi&&document.activeElement!==hi)hi.value=state.paint.toUpperCase();
   if(cw)cw.value=state.paint;}}
 
+/* Some exports merge all four tires into one mesh (2015/Mk4/Mk2). Split it
+   into per-wheel meshes so tire-size scaling pivots on each wheel center
+   instead of stretching the wheelbase. */
+function splitMergedStock(nodes){const out=[];
+ for(const o of nodes){o.updateWorldMatrix(true,false);
+  const bb=new THREE.Box3().setFromObject(o),sz=bb.getSize(new THREE.Vector3()),
+        c=bb.getCenter(new THREE.Vector3());
+  if(!(sz.z>1.5&&sz.x>1.0&&o.geometry)){out.push(o);continue;}
+  const geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry;
+  const pos=geo.attributes.position,buckets={};
+  const v=new THREE.Vector3(),cent=new THREE.Vector3();
+  for(let i=0;i<pos.count;i+=3){cent.set(0,0,0);
+   for(let k=0;k<3;k++){v.fromBufferAttribute(pos,i+k).applyMatrix4(o.matrixWorld);cent.add(v);}
+   cent.multiplyScalar(1/3);
+   const key=(cent.x<c.x?'L':'R')+(cent.z<c.z?'R':'F');
+   (buckets[key]=buckets[key]||[]).push(i);}
+  if(Object.keys(buckets).length<2){out.push(o);continue;}
+  for(const idxs of Object.values(buckets)){
+   const g2=new THREE.BufferGeometry();
+   for(const[name,attr]of Object.entries(geo.attributes)){
+    const item=attr.itemSize,arr=new attr.array.constructor(idxs.length*3*item);
+    idxs.forEach((src,t)=>{for(let k=0;k<3;k++)
+      for(let j=0;j<item;j++)arr[(t*3+k)*item+j]=attr.array[(src+k)*item+j];});
+    g2.setAttribute(name,new THREE.BufferAttribute(arr,item,attr.normalized));}
+   const mesh=new THREE.Mesh(g2,o.material);
+   mesh.name=o.name+'_split';mesh.position.copy(o.position);
+   mesh.quaternion.copy(o.quaternion);mesh.scale.copy(o.scale);
+   o.parent.add(mesh);out.push(mesh);}
+  o.parent.remove(o);}
+ return out;}
+/* Record each stock wheel node's unscaled transform + wheel center (parent
+   space) + which local axis is the axle, so tire sizes can rescale stock
+   wheels around their centers exactly like aftermarket ones. */
+function captureStockBase(o){if(o.userData.stockBase||!o.parent)return;
+ o.updateWorldMatrix(true,false);
+ const bb=new THREE.Box3().setFromObject(o),c=bb.getCenter(new THREE.Vector3());
+ const cp=o.parent.worldToLocal(c.clone());
+ const q=o.getWorldQuaternion(new THREE.Quaternion());let axle=0,best=-1;
+ for(let i=0;i<3;i++){const v=new THREE.Vector3(i===0?1:0,i===1?1:0,i===2?1:0).applyQuaternion(q);
+  if(Math.abs(v.x)>best){best=Math.abs(v.x);axle=i;}}
+ o.userData.stockBase={pos:o.position.clone(),scale:o.scale.clone(),center:cp,axle};}
 let modelToken=0;
 async function showModel(id){const def=MODELS.find(m=>m.id===id);state.model=id;save();markButtons();
  const token=++modelToken;
  document.getElementById('credit').textContent=def.credit;document.getElementById('vehiclechip').textContent=def.label;
+ const hv=document.getElementById('home-vehicle');if(hv)hv.textContent=def.label;
  converge=0;convergeTarget=1;points.visible=true;pointsHold=true;
  statusEl.textContent='Loading '+def.label+'…';
  try{const obj=await loadGLB(def.url,p=>{if(token===modelToken)
@@ -471,8 +622,11 @@ async function showModel(id){const def=MODELS.find(m=>m.id===id);state.model=id;
   const tireMeshes=[];
   wrap.traverse(o=>{if(!o.isMesh)return;
    const mats=[].concat(o.material).map(m=>m&&m.name||'').join(' ');
-   if(/tire|tyre|rim|brakedisk|wheel_/i.test((o.name||'')+' '+mats)){
+   if(/tire|tyre|rim|brakedisk|wheel_/i.test((o.name||'')+' '+mats)&&
+      !/bumper|flare|arch|fender|liner|mudflap|spear|spare/i.test(o.name||'')){
      stockWheelNodes.push(o);tireMeshes.push(o);}});
+  stockWheelNodes=splitMergedStock(stockWheelNodes);
+  for(const o of stockWheelNodes)captureStockBase(o);
   /* wheel centers: cluster single-wheel tire meshes; merged all-4 tire
      meshes (2015/Mk4/Mk2) derive centers from their bounding box */
   const singles=[];
@@ -500,8 +654,12 @@ async function showModel(id){const def=MODELS.find(m=>m.id===id);state.model=id;
   statusEl.textContent='Could not load '+def.label+' — check connection and retry.';
   pointsHold=false;}}
 function partDef(cat,id){return PARTS[cat].find(p=>p.id===id);}
-let partsToken=0;
-async function refreshParts(){const token=++partsToken;partsGroup.clear();
+let partsToken=0,partsChain=Promise.resolve();
+/* serialize refreshes: rapid taps queue instead of interleaving
+   clear/add and leaving the bay with no wheels */
+function refreshParts(){partsChain=partsChain.then(refreshPartsInner).catch(()=>{});
+ return partsChain;}
+async function refreshPartsInner(){const token=++partsToken;partsGroup.clear();
  await hardpointsReady;
  if(token!==partsToken)return;
  const liftM=(partDef('lift',state.lift)?.inches||0)*0.0254;
@@ -514,10 +672,21 @@ async function refreshParts(){const token=++partsToken;partsGroup.clear();
  const size=modelBox?modelBox.getSize(new THREE.Vector3()):new THREE.Vector3(1.92,1.82,def.len);
  const W=size.x,H=size.y,L=size.z,bodyW=Math.min(W,2.05);
  partsGroup.visible=true;
+ const tireDef=partDef('tire',state.tire);
+ const diaRatio=tireDef.dia/0.802,widthRatio=tireDef.width/0.265;
+ const stockDia=(hp&&hp.wheelDia)||wheelDia;
  for(const o of stockWheelNodes){o.visible=state.wheels==='stock';
-   if(o.userData.origY===undefined)o.userData.origY=o.position.y;
+   const b=o.userData.stockBase;if(!b)continue;
+   const s=new THREE.Vector3(diaRatio,diaRatio,diaRatio);
+   s.setComponent(b.axle,widthRatio);
+   o.scale.set(b.scale.x*s.x,b.scale.y*s.y,b.scale.z*s.z);
+   o.position.set(b.center.x-s.x*(b.center.x-b.pos.x),
+                  b.center.y-s.y*(b.center.y-b.pos.y),
+                  b.center.z-s.z*(b.center.z-b.pos.z));
+   /* bigger tire: raise the hub so the tread stays on the ground;
+      lift raises the body, wheels stay grounded */
    const ps=new THREE.Vector3();o.parent?.getWorldScale(ps);
-   o.position.y=o.userData.origY-(ps.y?liftM/ps.y:liftM);}
+   o.position.y+=((diaRatio-1)*stockDia/2-liftM)/(ps.y||1);}
  const jobs=[];
  /* ARB/rack exports have no base color (render white); powder-coat them dark */
  const powderCoat=o=>o.traverse(m=>{if(!m.isMesh)return;
@@ -532,7 +701,7 @@ async function refreshParts(){const token=++partsToken;partsGroup.clear();
    /* socket: bumper face hardpoint, part sits proud of the stock face */
    const faceZ=hp?hp.bumper.z:front*(L/2-0.05);
    w.position.set(0,Math.max(0.04,(hp?hp.bumper.y:0.52)-bs.y/2),
-     faceZ-front*bs.z*0.08);addPart(w);}).catch(()=>{}));
+     faceZ-front*bs.z*0.08);addPart(w);}).catch(e=>console.error('part load failed',e)));
  const rack=partDef('rack',state.rack);
  if(rack.url)jobs.push(loadGLB(rack.url).then(o=>{powderCoat(o);
    /* socket: measured roof rectangle — Tacoma cab only, never the bed */
@@ -543,7 +712,7 @@ async function refreshParts(){const token=++partsToken;partsGroup.clear();
    if(bs.x>0.01)w.scale.x*=roof.width/bs.x;
    w.scale.y*=1.5; /* cab-length rack otherwise scales paper-thin */
    if(front<0)w.rotation.y=Math.PI; /* ladder toward the rear/bed */
-   w.position.set(0,roof.y-0.02,(roof.zMin+roof.zMax)/2);addPart(w);}).catch(()=>{}));
+   w.position.set(0,roof.y-0.02,(roof.zMin+roof.zMax)/2);addPart(w);}).catch(e=>console.error('part load failed',e)));
  else if(state.rack!=='none'){const roof=hp?hp.roof:{zMin:-L*0.42,zMax:L*0.1,y:H,width:bodyW*0.62};
    const g=new THREE.Group(),rl=roof.zMax-roof.zMin,rw=roof.width;
    const dark=new THREE.MeshStandardMaterial({color:0x20262d,roughness:0.55,metalness:0.4});
@@ -574,9 +743,12 @@ async function refreshParts(){const token=++partsToken;partsGroup.clear();
      const holder=new THREE.Group();holder.add(w);
      const b2=new THREE.Box3().setFromObject(holder),c2=b2.getCenter(new THREE.Vector3());
      w.position.sub(c2);holder.position.copy(c);holder.position.y=targetDia/2;
-     holder.scale.x=tire.width/0.265;
+     /* normalize section width to the selected tire size, so every rim
+        actually wears the tire you picked (SDC ran fat, Gary ran skinny) */
+     const bw=new THREE.Box3().setFromObject(holder).getSize(new THREE.Vector3()).x;
+     if(bw>0.01)holder.scale.x=tire.width/bw;
      if(c.x<0)holder.rotation.y=Math.PI;
-     addPart(holder,true);}}).catch(()=>{}));
+     addPart(holder,true);}}).catch(e=>console.error('part load failed',e)));
  if(state.grille!=='stock'){const g=new THREE.Group();
    const cv=document.createElement('canvas');cv.width=256;cv.height=128;
    const cx=cv.getContext('2d');cx.fillStyle='#101216';cx.fillRect(0,0,256,128);
@@ -710,9 +882,10 @@ function updateBuild(){const lines=buildLines();
 function btn(label,sub,onclick){const b=document.createElement('button');
  b.innerHTML=label+(sub?'<small>'+sub+'</small>':'');b.onclick=onclick;return b;}
 const modelBtns={},paintBtns={},partBtns={};
-for(const m of MODELS){const b=btn(m.label,m.id.startsWith('tac')?'Tacoma pickup':'4Runner',()=>showModel(m.id));
+for(const m of MODELS){const grp=m.group||(m.id.startsWith('tac')?'tacoma':'4runner');
+ const b=btn(m.label,grp==='jeep'?'Wrangler TJ · 4×4':grp==='tacoma'?'Tacoma pickup':'4Runner',()=>showModel(m.id));
  modelBtns[m.id]=b;
- document.getElementById(m.id.startsWith('tac')?'modelsTac':'models4').appendChild(b);}
+ document.getElementById(grp==='jeep'?'modelsJeep':grp==='tacoma'?'modelsTac':'models4').appendChild(b);}
 for(const[name,hex]of PAINTS){const b=document.createElement('button');
  b.className='swatch';b.title=name;b.setAttribute('aria-label',name+' paint');
  b.style.background=hex||'linear-gradient(135deg,#fff 50%,#999 50%)';
@@ -753,11 +926,15 @@ function markButtons(){
    mark(b,cat==='toggle'?!!state[id]:state[cat]===id);}}
 /* category chips scroll only the control panel — the car never leaves the screen */
 for(const b of document.querySelectorAll('#catnav button'))
- b.onclick=()=>document.getElementById(b.dataset.go)
-   .scrollIntoView({behavior:'smooth',block:'start'});
+ b.onclick=()=>{for(const x of document.querySelectorAll('#catnav button'))
+    x.classList.toggle('on',x===b);
+   document.getElementById(b.dataset.go)
+   .scrollIntoView({behavior:'smooth',block:'start'});};
 /* camera presets, front-aware so Tacoma front is really the front */
 function setView(name){const def=MODELS.find(m=>m.id===state.model),front=def.front||1;
- const dist=innerWidth<=860?11.5:9.2,t=controls.target;
+ const dist=(innerWidth<=860?11.5:9.2)*Math.max(0.8,def.len/4.83),t=controls.target;
+ for(const b of document.querySelectorAll('#views button'))
+  b.classList.toggle('on',b.dataset.view===name);
  const pos={hero:[5.8,2.4,front*6.2],front:[0,1.5,front*dist],
    side:[dist,1.7,0],rear:[-4.8,2.3,-front*6.4]}[name];
  camera.position.set(...pos);t.set(0,0.85,0);controls.update();}
@@ -793,17 +970,21 @@ document.getElementById('cta-search').onclick=()=>{enterBuilder('sec-vehicle');
 document.getElementById('cta-scan').onclick=()=>{
  document.getElementById('sec-scan').hidden=false;enterBuilder('sec-scan');};
 document.getElementById('scan-pick').onclick=()=>enterBuilder('sec-vehicle');
+for(const chip of document.querySelectorAll('.home-chips button'))
+ chip.onclick=()=>{enterBuilder('sec-vehicle');
+  const inp=document.getElementById('modelsearch');
+  inp.value=chip.dataset.q;inp.dispatchEvent(new Event('input',{bubbles:true}));};
 document.getElementById('homebtn').onclick=()=>{homeEl.hidden=false;document.body.classList.add('home-open');};
 addEventListener('keydown',e=>{if(e.key==='Escape'){homeEl.hidden=true;document.body.classList.remove('home-open');}});
 document.getElementById('modelsearch').addEventListener('input',e=>{
  const q=e.target.value.trim().toLowerCase();let any=false;
  for(const m of MODELS){const show=!q||m.label.toLowerCase().includes(q);
   modelBtns[m.id].style.display=show?'':'none';any=any||show;}
- for(const[id,label]of[['models4','Toyota 4Runner'],['modelsTac','Toyota Tacoma']]){
+ for(const[id,label]of[['models4','Toyota 4Runner'],['modelsTac','Toyota Tacoma'],['modelsJeep','Jeep']]){
   const grid=document.getElementById(id);
   const vis=[...grid.children].some(b=>b.style.display!=='none');
   grid.style.display=vis?'':'none';
   grid.previousElementSibling.style.display=vis?'':'none';}
  document.getElementById('nomatch').style.display=any?'none':'block';});
-window.__modmode={state,showModel,refreshParts,applyPaint,applyTint,updateBuild,setView,markButtons,scene,camera,truckGroup,partsGroup,points,renderer,THREE,MODELS,get hardpoints(){return HARDPOINTS;},enterBuilder};
+window.__modmode={state,showModel,refreshParts,applyPaint,applyTint,updateBuild,setView,markButtons,scene,camera,truckGroup,partsGroup,points,renderer,THREE,MODELS,get stockWheelNodes(){return stockWheelNodes;},get hardpoints(){return HARDPOINTS;},enterBuilder};
 </script></body></html>
