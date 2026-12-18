@@ -30,7 +30,8 @@ h1{margin:0;font-size:30px;letter-spacing:.01em}header p{margin:2px 0 0;color:#c
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 button{padding:10px 12px;border-radius:12px;border:1px solid #ffffff2a;background:#232c35;color:#eef2f5;font-size:14px;cursor:pointer;text-align:left}
-button:hover{border-color:#ffffff55}button.on{background:#2f6fb2;border-color:#5ea2dd}
+button:hover{border-color:#ffffff55}button:focus-visible,input:focus-visible{outline:3px solid #ffd58a;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}button.on{background:#2f6fb2;border-color:#5ea2dd}
 button small{display:block;font-size:11px;color:#c7d0d8;margin-top:2px}
 .swatch{width:44px;height:44px;border-radius:50%;padding:0;border:2px solid #ffffff44}
 .swatch.on{border-color:#fff;outline:2px solid #2f6fb2}
@@ -120,7 +121,7 @@ Toyota, 4Runner, Tacoma, TRD, ARB, SDC and other brand/model names belong to the
 </footer>
 
 <div id="buildsummary"><h2>Your build</h2><div id="buildlist">Stock build.</div>
-<div class="summary-actions"><button id="copybuild">Copy build spec</button><button id="resetbuild">Reset mods</button></div></div>
+<div class="summary-actions"><button id="copylink">Copy share link</button><button id="copybuild">Copy build spec</button><button id="resetbuild">Reset mods</button></div></div>
 </aside>
 </div>
 <script type="module">
@@ -254,7 +255,21 @@ try{const saved=JSON.parse(localStorage.getItem('modmode-public')||'{}');
  if(saved.skid===true)saved.skid='aluminum';if(saved.skid===false)saved.skid='none';
  Object.assign(state,saved);}catch(e){}
 for(const cat of Object.keys(PARTS))if(!PARTS[cat].some(p=>p.id===state[cat]))state[cat]=DEFAULT_STATE[cat];
-const save=()=>{try{localStorage.setItem('modmode-public',JSON.stringify(state));}catch(e){}};
+/* shareable build: URL params override saved state, so a sent link opens
+   the exact truck. Only non-default choices are encoded. */
+try{const q=new URLSearchParams(location.search);
+ for(const cat of Object.keys(PARTS))if(PARTS[cat].some(p=>p.id===q.get(cat)))state[cat]=q.get(cat);
+ if(q.get('model'))state.model=q.get('model');
+ if(FINISHES.some(f=>f[0]===q.get('finish')))state.finish=q.get('finish');
+ const qp=q.get('paint');if(qp&&/^[0-9a-fA-F]{6}$/.test(qp)){state.paint='#'+qp.toLowerCase();state.paintName='Custom';}
+ for(const t of TOGGLES)if(q.has(t.id))state[t.id]=q.get(t.id)==='1';}catch(e){}
+function shareURL(){const q=new URLSearchParams();
+ for(const[k,v]of Object.entries(state)){if(k==='paintName')continue;
+  if(v===DEFAULT_STATE[k]||v===null||v===false)continue;
+  q.set(k,k==='paint'?String(v).replace('#',''):v===true?'1':v);}
+ const qs=q.toString();return location.origin+location.pathname+(qs?'?'+qs:'');}
+const save=()=>{try{localStorage.setItem('modmode-public',JSON.stringify(state));
+ history.replaceState(null,'',shareURL());}catch(e){}};
 
 /* per-model hardpoint manifest: roof rectangle (Tacoma cab only), wheel
    centers, bumper/grille/skid faces — parts snap to sockets, no bbox guessing */
@@ -640,12 +655,13 @@ for(const t of TOGGLES){const b=btn(t.label,null,
   ()=>{state[t.id]=!state[t.id];save();markButtons();refreshParts();updateBuild();});
  partBtns['toggle:'+t.id]=b;document.getElementById('recovery').appendChild(b);}
 function markButtons(){
- for(const[id,b]of Object.entries(modelBtns))b.classList.toggle('on',state.model===id);
+ const mark=(b,on)=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');};
+ for(const[id,b]of Object.entries(modelBtns))mark(b,state.model===id);
  for(const[name,b]of Object.entries(paintBtns))
-   b.classList.toggle('on',(PAINTS.find(p=>p[0]===name)[1]||null)===(state.paint||null));
- for(const[id,b]of Object.entries(finishBtns))b.classList.toggle('on',state.finish===id);
+   mark(b,(PAINTS.find(p=>p[0]===name)[1]||null)===(state.paint||null));
+ for(const[id,b]of Object.entries(finishBtns))mark(b,state.finish===id);
  for(const[key,b]of Object.entries(partBtns)){const[cat,id]=key.split(':');
-   b.classList.toggle('on',cat==='toggle'?!!state[id]:state[cat]===id);}}
+   mark(b,cat==='toggle'?!!state[id]:state[cat]===id);}}
 /* category chips scroll only the control panel — the car never leaves the screen */
 for(const b of document.querySelectorAll('#catnav button'))
  b.onclick=()=>document.getElementById(b.dataset.go)
@@ -658,6 +674,12 @@ function setView(name){const def=MODELS.find(m=>m.id===state.model),front=def.fr
  camera.position.set(...pos);t.set(0,0.85,0);controls.update();}
 for(const b of document.querySelectorAll('#views button'))
  b.onclick=()=>setView(b.dataset.view);
+document.getElementById('copylink').onclick=async e=>{
+ const url=shareURL();
+ try{if(navigator.share){await navigator.share({title:'My ModMode build',url});}
+  else{await navigator.clipboard.writeText(url);e.target.textContent='Link copied ✓';}}
+ catch(_){e.target.textContent=url;}
+ setTimeout(()=>e.target.textContent='Copy share link',2000);};
 document.getElementById('copybuild').onclick=async e=>{
  const txt='ModMode build\n'+buildLines().join('\n');
  try{await navigator.clipboard.writeText(txt);e.target.textContent='Copied ✓';}
