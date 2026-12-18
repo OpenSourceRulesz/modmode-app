@@ -25,3 +25,5 @@ Three.js (MIT) is vendored under `vendor/`; no CDN needed.
 - `assets/scaniverse-4runner.glb` (13.4 MB) — Dallas's own Scaniverse mesh export of his white 2024 Toyota 4Runner SR5. Real scan, metric-accurate; glasshouse/roof holes from sun on white paint/glass.
 - `assets/da3-gsplat-4runner.ply` (11.9 MB, 175,518 Gaussians, binary PLY with f_dc/opacity/scale/rot) — DA3 gsplat derived from the scan/photos. Fuzzy dead-end quality, but a real splat file to load/animate.
 - No Scaniverse SPZ/PLY splat export exists yet; a fresh Scaniverse Classic Splat capture (shade, two orbits) would replace these.
+
+Sketchfab CC BY parts/vehicles: see `assets/sketchfab/CREDITS.md` for authors, licenses, sources.
