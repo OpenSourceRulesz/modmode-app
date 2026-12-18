@@ -113,7 +113,8 @@ input[type=search],input[type=text]{background:var(--bg-1);color:var(--text-1);
 .group-label:first-of-type{margin-top:0}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#credit,#note{font-size:12px;color:var(--text-3);line-height:1.6;margin-top:11px}
+#credit,#note,.modnote{font-size:12px;color:var(--text-3);line-height:1.6;margin-top:11px}
+.modnote{color:var(--amber)}
 #modelsearch{width:100%;padding:13px 15px;margin-bottom:13px;font-size:15px}
 #modelsearch::placeholder{color:var(--text-3)}
 #nomatch{display:none;font-size:13px;color:var(--text-2);padding:6px 2px}
@@ -290,6 +291,7 @@ if(location.search){document.getElementById('home').hidden=true;document.body.cl
 <span id="paintcode"></span></div></section>
 
 <section class="card" id="sec-wheels"><h2>Wheels &amp; tires</h2><div class="grid2" id="wheels"></div>
+<div class="modnote" id="wheelnote" hidden></div>
 <div class="group-label">Tire size</div><div class="row" id="tires"></div>
 <div data-types="offroad"><div class="group-label">Lift</div><div class="row" id="lifts"></div></div></section>
 
@@ -302,6 +304,7 @@ if(location.search){document.getElementById('home').hidden=true;document.body.cl
 
 <section class="card" id="sec-roof" data-types="offroad"><h2>Roof &amp; camp</h2>
 <div class="group-label">Roof rack</div><div class="grid2" id="racks"></div>
+<div class="modnote" id="racknote" hidden></div>
 <div class="group-label">Camp setup</div><div class="grid2" id="camp"></div></section>
 
 <section class="card" id="sec-lights" data-types="offroad"><h2>Lights</h2><div class="grid2" id="lights"></div></section>
@@ -430,7 +433,7 @@ const MODELS=[
   credit:'“Toyota Tacoma Double Cab Limited 2001” by Nieve5677, CC BY 4.0 via Sketchfab.'},
  {id:'jeep97',label:'1997 Jeep Wrangler TJ',url:'assets/sketchfab/1997-jeep-wrangler.glb',len:3.88,group:'jeep',type:'offroad',
   credit:'“Jeep wrangler 1997 Reworked” by MojoLeeDa, CC BY 4.0 via Sketchfab (turntable removed, simplified for web).'},
- {id:'bronco',label:'Ford Bronco 2-door',url:'assets/sketchfab/ford-bronco-2door.glb',len:4.41,group:'ford',type:'offroad',front:-1,
+ {id:'bronco',label:'Ford Bronco 2-door',url:'assets/sketchfab/ford-bronco-2door.glb',len:4.41,group:'ford',type:'offroad',front:-1,paintMats:['Color_003'],coverWheels:true,authoredOriginal:true,origEnvScale:0.65,
   credit:'“Ford Bronco 2 door” by Vyacheslav (Vedunov.s), CC BY 4.0 via Sketchfab (simplified for web).'},
  {id:'supra',label:'1994 Toyota Supra Mk4',url:'assets/sketchfab/toyota-supra-mk4-1994.glb',len:4.52,group:'tuner',type:'tuner',
   credit:'“Toyota Supra MK IV (1994)” by Martin Trafas, CC BY 4.0 via Sketchfab (simplified for web).'},
@@ -454,13 +457,13 @@ const MODELS=[
   credit:'“BMW M2” by Manuel Contento, CC BY 4.0 via Sketchfab (simplified for web).'},
  {id:'datsun280z',label:'Datsun 280Z',url:'assets/sketchfab/datsun-280z.glb',len:4.40,group:'classic',type:'classic',
   credit:'“[FREE] Datsun 280Z” by Martin Trafas, CC BY 4.0 via Sketchfab (simplified for web).'},
- {id:'f150',label:'Ford F-150 Raptor',url:'assets/sketchfab/ford-f150-raptor.glb',len:5.91,group:'ford',type:'offroad',front:-1,
+ {id:'f150',label:'Ford F-150 Raptor',url:'assets/sketchfab/ford-f150-raptor.glb',len:5.91,group:'ford',type:'offroad',front:-1,authoredOriginal:true,
   credit:'“Ford F-150 Raptor” by Vehsource | VHS Mods, CC BY 4.0 via Sketchfab (simplified for web).'},
  {id:'mustang',label:'Ford Mustang GT Drift',url:'assets/sketchfab/ford-mustang-gt-drift.glb',len:4.78,group:'ford',type:'tuner',front:-1,
   credit:'“Ford Mustang GT Drift Spec” by blakebella, CC BY 4.0 via Sketchfab (simplified for web).'},
  {id:'silverado',label:'2019 Silverado Trail Boss',url:'assets/sketchfab/chevrolet-silverado-trail-boss.glb',len:5.89,group:'trucks',type:'offroad',
   credit:'“2019 Chevrolet Silverado Trail Boss Z71” by Ddiaz Design, CC BY 4.0 via Sketchfab (simplified for web).'},
- {id:'sierra',label:'GMC Sierra HD 2500',url:'assets/sketchfab/gmc-sierra-hd2500.glb',len:6.04,group:'trucks',type:'offroad',front:-1,
+ {id:'sierra',label:'GMC Sierra HD 2500',url:'assets/sketchfab/gmc-sierra-hd2500.glb',len:6.04,group:'trucks',type:'offroad',front:-1,yaw:0.489,paintMats:['material_0'],coverWheels:true,authoredOriginal:true,
   credit:'“GMC SIERRA HD2500” by 01 (brayaj691), CC BY 4.0 via Sketchfab (simplified for web).'},
  {id:'corvette',label:'Chevrolet Corvette C7',url:'assets/sketchfab/chevrolet-corvette-c7.glb',len:4.49,group:'tuner',type:'tuner',
   credit:'“Chevrolet Corvette (C7)” by Martin Trafas, CC BY 4.0 via Sketchfab (simplified for web).'},
@@ -468,13 +471,13 @@ const MODELS=[
   credit:'“Dodge RAM TRX Sandblast Edition” by 𝑵 (sickmyself8), CC BY 4.0 via Sketchfab (simplified for web).'},
  {id:'landcruiser',label:'2017 Land Cruiser J200',url:'assets/sketchfab/toyota-land-cruiser-j200.glb',len:4.95,group:'suv',type:'offroad',
   credit:'“Toyota Land Cruiser J200 2017” by David_Holiday, CC BY 4.0 via Sketchfab (simplified for web).'},
- {id:'tundra',label:'2022 Tundra SR5 TRD',url:'assets/sketchfab/toyota-tundra-sr5-trd.glb',len:5.93,group:'trucks',type:'offroad',
+ {id:'tundra',label:'2022 Tundra SR5 TRD',url:'assets/sketchfab/toyota-tundra-sr5-trd.glb',len:5.93,group:'trucks',type:'offroad',authoredOriginal:true,origEnvScale:0.45,
   credit:'“Toyota Tundra SR5 TRD 2022” by Nieve5677, CC BY 4.0 via Sketchfab (simplified for web).'},
  {id:'g63',label:'Mercedes-AMG G63',url:'assets/sketchfab/mercedes-g63-amg.glb',len:4.87,group:'suv',type:'offroad',
   credit:'“Mersedes-Benz G63 AMG” by Black Snow, CC BY 4.0 via Sketchfab (simplified for web).'},
  {id:'audirs6',label:'Audi RS6',url:'assets/sketchfab/audi-rs6.glb',len:4.99,group:'tuner',type:'tuner',
   credit:'“Audi RS6” by 3DCars4U, CC BY 4.0 via Sketchfab (simplified for web).'},
- {id:'defender',label:'Land Rover Defender 110',url:'assets/sketchfab/land-rover-defender-110.glb',len:5.02,group:'suv',type:'offroad',
+ {id:'defender',label:'Land Rover Defender 110',url:'assets/sketchfab/land-rover-defender-110.glb',len:5.02,group:'suv',type:'offroad',coverWheels:true,hasRack:true,
   credit:'“Land Rover Defender 110” by meeww, CC BY 4.0 via Sketchfab (simplified for web).'},
  {id:'ferrari',label:'2023 Ferrari SF90 XX',url:'assets/sketchfab/ferrari-sf90-xx.glb',len:4.71,group:'tuner',type:'tuner',
   credit:'“2023 Ferrari SF90 XX Stradale” by Ddiaz Design, CC BY 4.0 via Sketchfab (simplified for web).'},
@@ -611,21 +614,43 @@ function sanitize(root){root.traverse(o=>{if(!o.isMesh&&!o.isLine)return;
 function loadGLB(url,onprog){if(cache[url])return Promise.resolve(cache[url].clone(true));
  return new Promise((res,rej)=>loader.load(url,g=>{sanitize(g.scene);cache[url]=g.scene;res(g.scene.clone(true));},
   e=>{if(onprog&&e.total)onprog(e.loaded/e.total);},rej));}
-function normalize(obj,targetLen,axis='z'){
+/* Percentile bounding box from sampled vertices. Some exports carry a
+   handful of stray vertices metres from the truck (Bronco: 24 verts at
+   x=-3303 in one edge-color chunk); a plain Box3 then centers/scales on
+   the stray and shoves the real truck ~1m off-center. */
+function robustBox(obj){obj.updateMatrixWorld(true);
+ const xs=[],ys=[],zs=[],v=new THREE.Vector3();
+ obj.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.attributes.position)return;
+  const pos=o.geometry.attributes.position,step=Math.max(1,Math.ceil(pos.count/3000));
+  for(let i=0;i<pos.count;i+=step){v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);
+   xs.push(v.x);ys.push(v.y);zs.push(v.z);}});
+ const pct=(a,p)=>{a.sort((m,n)=>m-n);return a[Math.min(a.length-1,Math.max(0,Math.floor(p*a.length)))];};
+ return new THREE.Box3(new THREE.Vector3(pct(xs,0.001),pct(ys,0.001),pct(zs,0.001)),
+                       new THREE.Vector3(pct(xs,0.999),pct(ys,0.999),pct(zs,0.999)));}
+function normalize(obj,targetLen,axis='z',opts={}){
+ /* per-model yaw: Sierra export sits ~28° diagonal in plan view, so its
+    bbox is near-square and every hardpoint lands in empty space */
+ if(opts.yaw)obj.rotateY(opts.yaw);
  let box=new THREE.Box3().setFromObject(obj);
  let size=box.getSize(new THREE.Vector3());
  /* Z-up exports (2011) put vehicle length on Y and height on Z: stand them up */
  if(size.y>Math.max(size.x,size.z)*1.3){obj.rotateX(-Math.PI/2);obj.updateMatrixWorld(true);
   box=new THREE.Box3().setFromObject(obj);size=box.getSize(new THREE.Vector3());}
- const horiz=Math.max(size.x,size.z);
  if(axis==='z'&&size.x>size.z)obj.rotateY(Math.PI/2);
  if(axis==='x'&&size.z>size.x)obj.rotateY(Math.PI/2);
- const s=targetLen/horiz;obj.scale.multiplyScalar(s);
+ box=new THREE.Box3().setFromObject(obj);size=box.getSize(new THREE.Vector3());
+ /* frame on the percentile box only on axes where stray vertices inflate
+    the full box by >18% — clean models and parts keep exact old framing */
+ const frame=box.clone();
+ if(opts.robust){const rb=robustBox(obj),rs=rb.getSize(new THREE.Vector3());
+  for(const ax of['x','y','z'])if(size[ax]>rs[ax]*1.18){frame.min[ax]=rb.min[ax];frame.max[ax]=rb.max[ax];}}
+ const fsize=frame.getSize(new THREE.Vector3());
+ const s=targetLen/Math.max(fsize.x,fsize.z);obj.scale.multiplyScalar(s);
  const wrap=new THREE.Group();wrap.add(obj);
- const b2=new THREE.Box3().setFromObject(wrap),c2=b2.getCenter(new THREE.Vector3());
- obj.position.x-=c2.x;obj.position.z-=c2.z;obj.position.y-=b2.min.y;
+ const fc=frame.getCenter(new THREE.Vector3()).multiplyScalar(s);
+ obj.position.x-=fc.x;obj.position.z-=fc.z;obj.position.y-=frame.min.y*s;
  return wrap;}
-function collectBodyMats(root){const seen=new Set(),all=[];glassMats=[];
+function collectBodyMats(root,def){const seen=new Set(),all=[];glassMats=[];
  root.traverse(o=>{if(!o.isMesh)return;
   for(const m of[].concat(o.material)){if(m&&/glass|window|windshield/i.test((o.name||'')+' '+(m.name||''))&&!glassMats.includes(m)){
    if(m.color&&!m.userData.origColor)m.userData.origColor=m.color.clone();
@@ -637,6 +662,10 @@ function collectBodyMats(root){const seen=new Set(),all=[];glassMats=[];
  const named=all.filter(m=>/carpaint|car_paint|main_paint|bodypaint|body_paint|^paint$|paint_material|magnetic.*metallic|^body$/i.test(m.name||''));
  bodyMats=named.length?named:all.filter(m=>
   !/glass|tire|tyre|chrome|light|lens|black|interior|rim|brake|arch|plate|mirror|matte|under|gum|plastic|dark/i.test(m.name||''));
+ /* unnamed-material exports (Bronco Color_*): every non-glass material fell
+    into the fallback, so paint tinted tires, lights and edge lines too.
+    Whitelist the actual body material where we've measured it. */
+ if(def&&def.paintMats)bodyMats=all.filter(m=>def.paintMats.includes(m.name||''));
  /* upgrade paint materials to MeshPhysicalMaterial so metallic/pearl/matte
     finishes (clearcoat, iridescence) actually render */
  const upgraded=new Map();
@@ -652,6 +681,30 @@ function collectBodyMats(root){const seen=new Set(),all=[];glassMats=[];
      envMapIntensity:m.envMapIntensity??1});
      phys.name=m.name;
      phys.userData.origColor=(m.userData.origColor||m.color).clone();phys.userData.origMap=m.map||null;
+     phys.userData.origRoughness=m.roughness??0.6;phys.userData.origMetalness=m.metalness??0;
+     phys.userData.origEnv=m.envMapIntensity??1;
+     /* merged-wheel models share the body material with tire sidewalls/rims
+        (Bronco Color_003), so material-level paint still tints wheels.
+        Mask paint out of the four wheel cylinders in the shader instead —
+        fragments there keep the authored color. */
+     if(def&&def.coverWheels&&def.paintMats){
+      const hp=HARDPOINTS&&HARDPOINTS[def.id];
+      if(hp&&hp.wheels&&hp.wheels.length===4){
+       phys.userData.paintUniforms={
+        uOrig:{value:phys.userData.origColor.clone()},
+        uCenters:{value:hp.wheels.map(w=>new THREE.Vector4(w.x,w.y,w.z,(hp.wheelDia||0.85)/2+0.02))},
+        uPaintOn:{value:0}};
+       phys.onBeforeCompile=sh=>{Object.assign(sh.uniforms,phys.userData.paintUniforms);
+        sh.vertexShader=sh.vertexShader
+         .replace('#include <common>','#include <common>\nvarying vec3 vPaintWorld;')
+         .replace('#include <project_vertex>','#include <project_vertex>\nvPaintWorld=(modelMatrix*vec4(transformed,1.0)).xyz;');
+        sh.fragmentShader=sh.fragmentShader
+         .replace('#include <common>','#include <common>\nvarying vec3 vPaintWorld;\nuniform vec3 uOrig;\nuniform vec4 uCenters[4];\nuniform float uPaintOn;')
+         .replace('#include <color_fragment>','#include <color_fragment>\n'+
+          'if(uPaintOn>0.5&&abs(vPaintWorld.x)>0.6){'+
+          'for(int i=0;i<4;i++){vec2 d=vPaintWorld.yz-uCenters[i].yz;'+
+          'if(dot(d,d)<uCenters[i].w*uCenters[i].w){diffuseColor.rgb=uOrig;break;}}}');};
+       phys.customProgramCacheKey=()=>'paint-wheel-mask';}}
      upgraded.set(m,phys);}
    return upgraded.get(m);};
   o.material=Array.isArray(o.material)?o.material.map(swap):swap(o.material);});
@@ -664,11 +717,24 @@ const FINISH_PROPS={
  pearl:{metalness:0.32,roughness:0.2,clearcoat:1,clearcoatRoughness:0.06,iridescence:0.65,iridescenceIOR:1.3,envMapIntensity:1.3},
  matte:{metalness:0.0,roughness:0.72,clearcoat:0,clearcoatRoughness:0.6,iridescence:0,envMapIntensity:1.0}};
 function applyPaint(){const f=FINISH_PROPS[state.finish]||FINISH_PROPS.gloss;
+ const def=MODELS.find(x=>x.id===state.model);
  for(const m of bodyMats){if(!m.color)continue;
   if(state.paint){m.color.set(state.paint);if(m.map){m.map=null;m.needsUpdate=true;}}
   else{if(m.userData.origColor)m.color.copy(m.userData.origColor);
    if(m.userData.origMap&&!m.map){m.map=m.userData.origMap;m.needsUpdate=true;}}
-  Object.assign(m,f);m.needsUpdate=true;}
+  if(m.userData.paintUniforms)m.userData.paintUniforms.uPaintOn.value=state.paint?1:0;
+  /* washed-out Originals (Bronco/F-150/Tundra/Sierra): the gloss finish
+     override (roughness .26, env 1.1) blows authored gray/metallic paint
+     to white. Original means authored material props for these models;
+     picking a color still gets the chosen finish. */
+  if(!state.paint&&def&&def.authoredOriginal){
+   m.metalness=m.userData.origMetalness??0;m.roughness=m.userData.origRoughness??0.6;
+   m.clearcoat=0;m.clearcoatRoughness=0;m.iridescence=0;
+   /* Tundra is a single-material clay export: authored props still blow
+      to white under the room env, so scale env down to reveal form */
+   m.envMapIntensity=(m.userData.origEnv??1)*(def.origEnvScale||1);}
+  else Object.assign(m,f);
+  m.needsUpdate=true;}
  updatePaintCode();}
 function applyTint(){const levels={none:null,light:0.55,dark:0.28,limo:0.1};
  const op=levels[state.tint];
@@ -739,7 +805,7 @@ async function showModel(id){const def=MODELS.find(m=>m.id===id);state.model=id;
    statusEl.textContent='Loading '+def.label+' '+Math.round(p*100)+'%';});
   if(token!==modelToken)return; /* a newer tap superseded this load */
   truckGroup.clear();stockWheelNodes=[];wheelCenters=null;
-  const wrap=normalize(obj,def.len,'z');if(def.drop)wrap.position.y-=def.drop;truckGroup.add(wrap);currentModel=wrap;
+  const wrap=normalize(obj,def.len,'z',{yaw:def.yaw||0,robust:true});if(def.drop)wrap.position.y-=def.drop;truckGroup.add(wrap);currentModel=wrap;
   modelBox=new THREE.Box3().setFromObject(wrap);
   /* stock wheels = meshes named/materialed tire/rim/brake/wheel, any model */
   const tireMeshes=[];
@@ -770,7 +836,8 @@ async function showModel(id){const def=MODELS.find(m=>m.id===id);state.model=id;
     const cx=Math.max(0.6,bb.max.x-0.15),cz1=bb.min.z+sz.y/2,cz2=bb.max.z-sz.y/2;
     wheelCenters=[[-cx,sz.y/2,cz1],[cx,sz.y/2,cz1],[-cx,sz.y/2,cz2],[cx,sz.y/2,cz2]]
       .map(a=>new THREE.Vector3(...a));}}
-  collectBodyMats(wrap);applyPaint();applyTint();
+  await hardpointsReady;if(token!==modelToken)return;
+  collectBodyMats(wrap,def);applyPaint();applyTint();
   pointsHold=false;statusEl.textContent='Mods update live';
   refreshParts();setView('hero');
  }catch(e){console.error(e);if(token!==modelToken)return;
@@ -914,10 +981,16 @@ async function refreshPartsInner(){const token=++partsToken;partsGroup.clear();
      const dims=[sz.x,sz.y,sz.z],axle=dims.indexOf(Math.min(...dims));
      if(axle===1)w.rotation.z=Math.PI/2;else if(axle===2)w.rotation.y=Math.PI/2;
      const dia=Math.max(sz.x,sz.y,sz.z),tire=partDef('tire',state.tire),
-     targetDia=((hp&&hp.wheelDia)||wheelDia)*(tire.dia/baseDia),sc=(targetDia*1.02)/dia;w.scale.setScalar(sc);
+     /* coverWheels: stock wheels are merged into body chunks and cannot
+        hide (Bronco/Sierra/Defender) — run the aftermarket wheel a touch
+        larger and proud so it covers the stock face instead of z-fighting
+        it at the same center. Mitigation, not a true socket swap. */
+     targetDia=((hp&&hp.wheelDia)||wheelDia)*(tire.dia/baseDia)*(def.coverWheels?1.05:1),
+     sc=(targetDia*1.02)/dia;w.scale.setScalar(sc);
      const holder=new THREE.Group();holder.add(w);
      const b2=new THREE.Box3().setFromObject(holder),c2=b2.getCenter(new THREE.Vector3());
      w.position.sub(c2);holder.position.copy(c);holder.position.y=targetDia/2;
+     if(def.coverWheels)holder.position.x+=Math.sign(c.x||1)*0.04;
      /* normalize section width to the selected tire size, so every rim
         actually wears the tire you picked (SDC ran fat, Gary ran skinny) */
      const bw=new THREE.Box3().setFromObject(holder).getSize(new THREE.Vector3()).x;
@@ -1073,17 +1146,22 @@ async function refreshPartsInner(){const token=++partsToken;partsGroup.clear();
        else box(g,0.045,wingY-deckY,0.09,sx*0.36,(wingY+deckY)/2,deckZ-front*0.02,carbon,-front*0.12);}}
    addPart(g);}
   if(state.splitter!=='none'){const g=new THREE.Group();
-   box(g,bodyW*0.94,0.03,0.4,0,0.065,frontZ-front*0.12,carbon);
-   box(g,bodyW*0.9,0.1,0.03,0,0.13,frontZ-front*0.3,carbon);
-   for(const sx of[-1,1])tubeBetween(g,new THREE.Vector3(sx*0.42,0.09,frontZ+front*0.14),
-     new THREE.Vector3(sx*0.42,0.34,frontZ-front*0.12),0.011,chrome);
+   /* slim blade tucked under the nose — the old 0.40-deep, full-width slab
+      read as a detached snowplow on the Civic (and heavy on the Supra).
+      hp.aero.frontZ: Civic nose face sits ~0.35m behind its bbox tip. */
+   const fz=(hp&&hp.aero&&hp.aero.frontZ)?front*hp.aero.frontZ:frontZ;
+   box(g,bodyW*0.82,0.018,0.27,0,0.12,fz-front*0.1,carbon);
+   box(g,bodyW*0.8,0.055,0.022,0,0.15,fz-front*0.21,carbon);
+   for(const sx of[-1,1])tubeBetween(g,new THREE.Vector3(sx*0.4,0.13,fz+front*0.02),
+     new THREE.Vector3(sx*0.4,0.32,fz-front*0.14),0.009,chrome);
    if(state.splitter==='track')for(const sx of[-1,1]){
-     box(g,0.24,0.02,0.3,sx*(sideX+0.04),0.3,frontZ-front*0.34,carbon,0,sx*front*0.5,sx*0.35);
-     box(g,0.2,0.02,0.24,sx*(sideX+0.02),0.46,frontZ-front*0.4,carbon,0,sx*front*0.5,sx*0.35);}
+     box(g,0.18,0.015,0.23,sx*(sideX+0.02),0.28,fz-front*0.26,carbon,0,sx*front*0.5,sx*0.35);
+     box(g,0.15,0.015,0.19,sx*(sideX+0.01),0.42,fz-front*0.32,carbon,0,sx*front*0.5,sx*0.35);}
    addPart(g);}
-  if(state.skirt!=='none'){const g=new THREE.Group(),len=(zHi-zLo)-0.95,cz=(zLo+zHi)/2;
-   for(const sx of[-1,1]){box(g,0.07,0.15,len,sx*(sideX-0.01),0.14,cz,carbon);
-     box(g,0.1,0.025,len,sx*(sideX+0.01),0.065,cz,carbon);}
+  if(state.skirt!=='none'){const g=new THREE.Group(),len=(zHi-zLo)-1.15,cz=(zLo+zHi)/2;
+   const skirtX=(hp&&hp.aero&&hp.aero.sideX)||Math.min(bodyW/2-0.12,sideX+0.02);
+   for(const sx of[-1,1]){box(g,0.045,0.09,len,sx*skirtX,0.19,cz,carbon);
+     box(g,0.07,0.018,len,sx*(skirtX+0.012),0.14,cz,carbon);}
    addPart(g);}
   if(state.diffuser!=='none'){const g=new THREE.Group(),agg=state.diffuser==='aggressive';
    box(g,bodyW*0.8,0.03,agg?0.55:0.42,0,0.16,rearZ+front*0.12,carbon,front*(agg?0.5:0.38));
@@ -1297,7 +1375,20 @@ function applyVehicleType(){const type=vehicleType();
  const wheelDef=partDef('wheels',state.wheels);
  if(wheelDef&&wheelDef.types&&!wheelDef.types.includes(type))state.wheels='stock';
  const decalDef=partDef('decal',state.decal);
- if(decalDef&&decalDef.types&&!decalDef.types.includes(type))state.decal='none';}
+ if(decalDef&&decalDef.types&&!decalDef.types.includes(type))state.decal='none';
+ /* models that already wear a roof rack (Defender): an added rack would
+    stack on the factory one, so gate the options with the reason shown */
+ const def=MODELS.find(m=>m.id===state.model);
+ if(def&&def.hasRack&&state.rack!=='none')state.rack='none';
+ for(const p of PARTS.rack){const b=partBtns['rack:'+p.id];if(!b)continue;
+  const off=!!(def&&def.hasRack&&p.id!=='none');
+  b.disabled=off;b.style.opacity=off?'0.45':'';b.style.pointerEvents=off?'none':'';}
+ const rn=document.getElementById('racknote');
+ if(rn){rn.hidden=!(def&&def.hasRack);
+  rn.textContent='This Defender already has a roof rack fitted — camp gear mounts on it, so add-on racks are off for this model.';}
+ const wn=document.getElementById('wheelnote');
+ if(wn){wn.hidden=!(def&&def.coverWheels);
+  wn.textContent='Heads up: this model’s stock wheels are merged into the body, so aftermarket wheels sit over them (sized to cover) rather than replacing them.';}}
 /* camera presets, front-aware so Tacoma front is really the front */
 function setView(name){const def=MODELS.find(m=>m.id===state.model),front=def.front||1;
  const dist=(innerWidth<=860?11.5:9.2)*Math.max(0.8,def.len/4.83),t=controls.target;
