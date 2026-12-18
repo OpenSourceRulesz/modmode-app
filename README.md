@@ -1,10 +1,9 @@
 # ModMode
 
-Scan your car, try parts on it in 3D, get a quote. This repo is the public
-web bay: a generated 4Runner prototype shell with swappable wheels/tires,
-lift, light bar, and paint preview. Drag to orbit, pinch to zoom.
-
-No hosted site — clone and run locally (below).
+Custom truck builder in 3D: pick a 4Runner or Tacoma, then paint, wheels/tires,
+lift, bumpers, rack, lights, sliders, skid, grille, snorkel, winch, camp gear,
+decals and tint — car stays on screen, controls on the right (bottom sheet on
+phones). Drag to orbit, pinch to zoom.
 
 ## Credits
 
@@ -29,4 +28,4 @@ Three.js (MIT) is vendored under `vendor/`; no CDN needed.
 Sketchfab CC BY parts/vehicles: see `assets/sketchfab/CREDITS.md` for authors, licenses, sources.
 ## Live website
 
-**https://opensourcerulesz.github.io/modmode-app/** — orbit the eye-pick 4Runner and Sketchfab CC BY models, try bumpers/rack/wheels/grille/skid/paint, itemized quote. Credits: `assets/sketchfab/CREDITS.md`.
+**https://opensourcerulesz.github.io/modmode-app/** — full custom mod site for the eye-pick 4Runner, Sketchfab CC BY 4Runners and Tacomas. Credits: `assets/sketchfab/CREDITS.md`.
