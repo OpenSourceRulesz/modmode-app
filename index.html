@@ -9,8 +9,8 @@
 #bay{position:relative;height:62vh;min-height:380px}canvas{display:block;touch-action:none}
 header{position:absolute;top:0;left:0;right:0;padding:14px 16px;pointer-events:none;background:linear-gradient(#000b,transparent);z-index:3}
 h1{margin:0;font-size:26px}header p{margin:2px 0 0;color:#c7d0d8;font-size:13px}
-#status{position:absolute;top:78px;left:16px;font-size:13px;color:#ffd58a;z-index:3;text-shadow:0 1px 4px #000}
-#replay{position:absolute;right:12px;top:78px;z-index:3}
+#status{position:absolute;top:104px;left:16px;font-size:13px;color:#ffd58a;z-index:3;text-shadow:0 1px 4px #000}
+#replay{position:absolute;right:12px;top:96px;z-index:3}
 main{max-width:860px;margin:0 auto;padding:14px 14px 110px}
 h2{font-size:15px;margin:20px 0 8px;color:#aeb9c2;text-transform:uppercase;letter-spacing:.06em}
 .row{display:flex;flex-wrap:wrap;gap:8px}
@@ -61,7 +61,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const bay=document.getElementById('bay'),statusEl=document.getElementById('status');
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.05;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 bay.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x141b23);
 const pmrem=new THREE.PMREMGenerator(renderer);
@@ -77,6 +77,11 @@ for(const x of[-1.25,1.25]){const l=new THREE.Mesh(new THREE.PlaneGeometry(0.06,
 l.rotation.x=-Math.PI/2;l.position.set(x,0.006,0);scene.add(l);}
 function resize(){const w=bay.clientWidth,h=bay.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
+/* frame the whole truck on narrow phone screens (initial view only) */
+{const aspect=bay.clientWidth/Math.max(1,bay.clientHeight);
+ const dist=aspect>=1?8.4:Math.min(12.5,2.75/(Math.tan(0.367)*aspect));
+ const dir=new THREE.Vector3(5.6,1.5,6.0).normalize();
+ camera.position.copy(controls.target).addScaledVector(dir,dist);}
 
 /* ---- gaussian-splat-style loading points ---- */
 const N=9000,pos=new Float32Array(N*3),scat=new Float32Array(N*3),col=new Float32Array(N*3);
@@ -104,6 +109,10 @@ function tickPoints(dt){converge+=(convergeTarget-converge)*Math.min(1,dt*1.6);
   pgeo.attributes.position.needsUpdate=true;
   points.rotation.y=(1-e)*0.9;
   if(converge>0.985&&!pointsHold)points.visible=false;}
+/* start rendering before catalog/UI setup so a UI error can never blank the bay */
+let last=performance.now();
+renderer.setAnimationLoop(now=>{const dt=Math.min(0.5,(now-last)/1000);last=now;
+ tickPoints(dt);controls.update();renderer.render(scene,camera);});
 
 /* ---- catalog ---- */
 const MODELS=[
@@ -151,33 +160,53 @@ const truckGroup=new THREE.Group(),partsGroup=new THREE.Group();
 scene.add(truckGroup,partsGroup);
 let currentModel=null,stockWheelNodes=[],wheelCenters=null,bodyMats=[];
 const cache={};
+/* Some Sketchfab exports stamp transmission=1 on every material (Mk2) or ship
+   alpha-0 helper geometry (2015 edge lines) that writes depth and occludes the
+   truck. Normalize materials once, on the cached original. */
+function sanitize(root){root.traverse(o=>{if(!o.isMesh&&!o.isLine)return;
+ for(const m of[].concat(o.material)){if(!m)continue;
+  if('transmission'in m&&m.transmission>0){m.transmission=0;m.thickness=0;m.needsUpdate=true;}
+  if(m.transparent){m.depthWrite=false;
+   if(m.opacity<0.02)o.visible=false;}}});}
 function loadGLB(url,onprog){if(cache[url])return Promise.resolve(cache[url].clone(true));
- return new Promise((res,rej)=>loader.load(url,g=>{cache[url]=g.scene;res(g.scene.clone(true));},
+ return new Promise((res,rej)=>loader.load(url,g=>{sanitize(g.scene);cache[url]=g.scene;res(g.scene.clone(true));},
   e=>{if(onprog&&e.total)onprog(e.loaded/e.total);},rej));}
-function normalize(obj,targetLen,axis='z'){const box=new THREE.Box3().setFromObject(obj);
- const size=box.getSize(new THREE.Vector3()),ctr=box.getCenter(new THREE.Vector3());
+function normalize(obj,targetLen,axis='z'){
+ let box=new THREE.Box3().setFromObject(obj);
+ let size=box.getSize(new THREE.Vector3());
+ /* Z-up exports (2011) put vehicle length on Y and height on Z: stand them up */
+ if(size.y>Math.max(size.x,size.z)*1.3){obj.rotateX(-Math.PI/2);obj.updateMatrixWorld(true);
+  box=new THREE.Box3().setFromObject(obj);size=box.getSize(new THREE.Vector3());}
  const horiz=Math.max(size.x,size.z);
- if(axis==='z'&&size.x>size.z)obj.rotation.y=Math.PI/2;
- if(axis==='x'&&size.z>size.x)obj.rotation.y=Math.PI/2;
- const s=targetLen/horiz;obj.scale.setScalar(s);
+ if(axis==='z'&&size.x>size.z)obj.rotateY(Math.PI/2);
+ if(axis==='x'&&size.z>size.x)obj.rotateY(Math.PI/2);
+ const s=targetLen/horiz;obj.scale.multiplyScalar(s);
  const wrap=new THREE.Group();wrap.add(obj);
  const b2=new THREE.Box3().setFromObject(wrap),c2=b2.getCenter(new THREE.Vector3());
  obj.position.x-=c2.x;obj.position.z-=c2.z;obj.position.y-=b2.min.y;
  return wrap;}
-function collectBodyMats(root){bodyMats=[];const seen=new Set();
+function collectBodyMats(root){const seen=new Set(),all=[];
  root.traverse(o=>{if(!o.isMesh)return;
   if(/glass|wheel_|brake|arch_|tire|tyre|light|lamp|lens/i.test(o.name||''))return;
-  for(const m of[].concat(o.material)){if(!m||seen.has(m))continue;seen.add(m);
-   if(/glass|tire|tyre|chrome|light|lens/i.test(m.name||''))continue;
-   m.userData.origColor=m.color?m.color.clone():null;bodyMats.push(m);}});}
+  for(const m of[].concat(o.material)){if(!m||seen.has(m))continue;seen.add(m);all.push(m);}});
+ /* prefer explicitly named paint materials so trim/interior/plates keep their color */
+ const named=all.filter(m=>/carpaint|main_paint|magnetic.*metallic|^body$/i.test(m.name||''));
+ bodyMats=named.length?named:all.filter(m=>
+  !/glass|tire|tyre|chrome|light|lens|black|interior|rim|brake|arch|plate|mirror|matte|under|gum|plastic|dark/i.test(m.name||''));
+ for(const m of bodyMats)
+  if(m.color&&!m.userData.origColor)m.userData.origColor=m.color.clone();}
 function applyPaint(){for(const m of bodyMats){if(!m.color)continue;
   if(state.paint)m.color.set(state.paint);else if(m.userData.origColor)m.color.copy(m.userData.origColor);}}
 
+let modelToken=0;
 async function showModel(id){const def=MODELS.find(m=>m.id===id);state.model=id;save();markButtons();
+ const token=++modelToken;
  document.getElementById('credit').textContent=def.credit;
  converge=0;convergeTarget=1;points.visible=true;pointsHold=true;
  statusEl.textContent='Loading '+def.label+'…';
- try{const obj=await loadGLB(def.url,p=>statusEl.textContent='Loading '+def.label+' '+Math.round(p*100)+'%');
+ try{const obj=await loadGLB(def.url,p=>{if(token===modelToken)
+   statusEl.textContent='Loading '+def.label+' '+Math.round(p*100)+'%';});
+  if(token!==modelToken)return; /* a newer tap superseded this load */
   truckGroup.clear();stockWheelNodes=[];wheelCenters=null;
   const wrap=normalize(obj,def.len,'z');truckGroup.add(wrap);currentModel=wrap;
   wrap.traverse(o=>{if(o.name&&/^wheel_/.test(o.name))stockWheelNodes.push(o);});
@@ -186,7 +215,8 @@ async function showModel(id){const def=MODELS.find(m=>m.id===id);state.model=id;
   collectBodyMats(wrap);applyPaint();
   pointsHold=false;statusEl.textContent=def.label+(def.parts?' — pick parts below':' — parts fit the Ours model');
   refreshParts();
- }catch(e){statusEl.textContent='Could not load '+def.label+' — check connection and retry.';
+ }catch(e){if(token!==modelToken)return;
+  statusEl.textContent='Could not load '+def.label+' — check connection and retry.';
   pointsHold=false;}}
 function partDef(cat,id){return PARTS[cat].find(p=>p.id===id);}
 async function refreshParts(){partsGroup.clear();
@@ -195,11 +225,16 @@ async function refreshParts(){partsGroup.clear();
  for(const o of stockWheelNodes)o.visible=!(show&&state.wheels!=='stock');
  if(!show){updateQuote();return;}
  const jobs=[];
+ /* ARB/rack exports have no base color (render white); powder-coat them dark */
+ const powderCoat=o=>o.traverse(m=>{if(!m.isMesh)return;
+   for(const mat of[].concat(m.material))
+     if(mat&&mat.color&&!mat.map&&mat.color.r>0.9&&mat.color.g>0.9&&mat.color.b>0.9){
+       mat.color.set(0x23282e);mat.roughness=0.55;mat.metalness=0.35;}});
  const bumper=partDef('bumper',state.bumper);
- if(bumper.url)jobs.push(loadGLB(bumper.url).then(o=>{const w=normalize(o,1.92,'x');
+ if(bumper.url)jobs.push(loadGLB(bumper.url).then(o=>{powderCoat(o);const w=normalize(o,1.92,'x');
    w.position.set(0,0.18,2.28);partsGroup.add(w);}).catch(()=>{}));
  const rack=partDef('rack',state.rack);
- if(rack.url)jobs.push(loadGLB(rack.url).then(o=>{const w=normalize(o,2.5,'z');
+ if(rack.url)jobs.push(loadGLB(rack.url).then(o=>{powderCoat(o);const w=normalize(o,2.5,'z');
    w.position.set(0,1.84,-0.15);partsGroup.add(w);}).catch(()=>{}));
  const wheels=partDef('wheels',state.wheels);
  if(wheels.url)jobs.push(loadGLB(wheels.url).then(o=>{
@@ -224,7 +259,7 @@ async function refreshParts(){partsGroup.clear();
      cx.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;
        const px=x+10*Math.cos(a),py=y+10*Math.sin(a);k?cx.lineTo(px,py):cx.moveTo(px,py);}
      cx.closePath();cx.stroke();}
-   const tex=new THREE.CanvasTexture(cv);
+   const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
    const upper=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.26,0.05),
      new THREE.MeshStandardMaterial({map:tex,roughness:0.7}));
    upper.position.set(0,1.08,2.40);g.add(upper);
@@ -265,10 +300,11 @@ for(const[name,hex]of PAINTS){const b=document.createElement('button');
  b.style.background=hex||'linear-gradient(135deg,#fff 50%,#999 50%)';
  b.onclick=()=>{state.paint=hex;save();applyPaint();markButtons();};
  paintBtns[name]=b;document.getElementById('paints').appendChild(b);}
+const PART_ROWS={bumper:'bumpers',rack:'racks',wheels:'wheels'};
 for(const cat of['bumper','rack','wheels'])for(const p of PARTS[cat]){
  const b=btn(p.label,p.sub||(p.price?money(p.price):null),
    ()=>{state[cat]=p.id;save();markButtons();refreshParts();});
- partBtns[cat+':'+p.id]=b;document.getElementById(cat==='rack'?'racks':cat+'s').appendChild(b);}
+ partBtns[cat+':'+p.id]=b;document.getElementById(PART_ROWS[cat]).appendChild(b);}
 for(const p of PARTS.extras){const b=btn(p.label,money(p.price),
   ()=>{state[p.id]=!state[p.id];save();markButtons();refreshParts();});
  partBtns['extras:'+p.id]=b;document.getElementById('extras').appendChild(b);}
@@ -279,9 +315,8 @@ function markButtons(){
  for(const[key,b]of Object.entries(partBtns)){const[cat,id]=key.split(':');
    b.classList.toggle('on',cat==='extras'?!!state[id]:state[cat]===id);}}
 markButtons();updateQuote();
-showModel(MODELS.some(m=>m.id===state.model)?state.model:'ours');
-
-let last=performance.now();
-renderer.setAnimationLoop(now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;
- tickPoints(dt);controls.update();renderer.render(scene,camera);});
+const wantModel=new URLSearchParams(location.search).get('model');
+showModel(MODELS.some(m=>m.id===wantModel)?wantModel:
+  MODELS.some(m=>m.id===state.model)?state.model:'ours');
+window.__modmode={state,showModel,scene,camera,truckGroup,points,renderer,THREE,MODELS};
 </script></body></html>
