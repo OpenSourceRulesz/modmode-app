@@ -27,3 +27,6 @@ Three.js (MIT) is vendored under `vendor/`; no CDN needed.
 - No Scaniverse SPZ/PLY splat export exists yet; a fresh Scaniverse Classic Splat capture (shade, two orbits) would replace these.
 
 Sketchfab CC BY parts/vehicles: see `assets/sketchfab/CREDITS.md` for authors, licenses, sources.
+## Live website
+
+**https://opensourcerulesz.github.io/modmode-app/** — orbit the eye-pick 4Runner and Sketchfab CC BY models, try bumpers/rack/wheels/grille/skid/paint, itemized quote. Credits: `assets/sketchfab/CREDITS.md`.
