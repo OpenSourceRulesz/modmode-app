@@ -3,67 +3,145 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ModMode — custom truck builder</title>
 <meta name="description" content="ModMode: build your custom 4Runner or Tacoma — paint, wheels, lift, bumpers, rack, lights, camp gear and more, live in 3D.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛻</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23dc2626'/><text x='50' y='72' font-size='64' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>M</text></svg>">
 <style>
-*{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0e1319;color:#eef2f5;overflow:hidden}
-#app{display:grid;grid-template-columns:minmax(0,1fr) 392px;height:100dvh}
-#bay{position:sticky;top:0;height:100dvh;min-height:0;overflow:hidden;background:#141b23}
+:root{
+ --bg:#0b0f14;--bay:#121922;--panel:#10161f;--card:#161f2a;--card2:#1c2733;
+ --line:#ffffff1f;--line2:#ffffff38;--text:#f2f5f8;--muted:#a7b4c0;--faint:#7e8c99;
+ --accent:#dc2626;--accent-hi:#f04444;--accent-soft:#dc26262b;--amber:#f5b544;
+ --r-lg:18px;--r-md:13px;--r-pill:999px;
+ --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+ --shadow:0 14px 36px #000a;
+}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);overflow:hidden;-webkit-font-smoothing:antialiased}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100dvh}
+#bay{position:sticky;top:0;height:100dvh;min-height:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1a2531 0%,var(--bay) 62%)}
 canvas{display:block;touch-action:none}
-header{position:absolute;top:0;left:0;right:0;padding:16px 18px;pointer-events:none;background:linear-gradient(#000c,transparent);z-index:3}
-h1{margin:0;font-size:30px;letter-spacing:.01em}header p{margin:2px 0 0;color:#c7d0d8;font-size:13px}
-#vehiclechip{position:absolute;left:16px;bottom:16px;z-index:3;background:#10161de8;border:1px solid #ffffff2a;border-radius:999px;padding:8px 13px;font-weight:700;font-size:14px}
-#status{position:absolute;top:92px;left:18px;font-size:13px;color:#ffd58a;z-index:3;text-shadow:0 1px 4px #000;max-width:70%}
-#replay{position:absolute;right:12px;top:84px;z-index:3}
+header{position:absolute;top:0;left:0;right:0;padding:18px 20px;pointer-events:none;background:linear-gradient(#05080cd9,transparent);z-index:3;display:flex;align-items:flex-start;gap:14px}
+.brand{flex:1;min-width:0}
+h1{margin:0;font-size:27px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+h1 .mode{color:var(--accent-hi)}
+header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.wip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--amber);border:1px solid #f5b54455;background:#f5b5441a;border-radius:var(--r-pill);padding:4px 10px;white-space:nowrap}
+.wip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+#homebtn{pointer-events:auto}
+#vehiclechip{position:absolute;left:16px;bottom:16px;z-index:3;background:#0b1016e6;border:1px solid var(--line2);border-left:3px solid var(--accent);border-radius:var(--r-md);padding:9px 13px;font-weight:700;font-size:14px;backdrop-filter:blur(8px)}
+#status{position:absolute;top:96px;left:20px;font-family:var(--mono);font-size:12px;color:var(--amber);z-index:3;text-shadow:0 1px 4px #000;max-width:70%}
+#replay{position:absolute;right:12px;top:88px;z-index:3}
 #views{position:absolute;right:12px;bottom:16px;z-index:3;display:flex;gap:6px}
-#views button{padding:8px 11px;font-size:13px;border-radius:999px;background:#10161dd9}
-#panel{height:100dvh;overflow-y:auto;overscroll-behavior:contain;background:#111922;border-left:1px solid #ffffff1c;padding:16px 16px 28px;scrollbar-width:thin}
-#panel h2{font-size:13px;margin:0;color:#aeb9c2;text-transform:uppercase;letter-spacing:.07em}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.panel-head strong{font-size:19px}
-#catnav{position:sticky;top:-16px;z-index:4;display:flex;gap:6px;overflow-x:auto;padding:12px 0 10px;margin:-4px -2px 8px;background:#111922f2;backdrop-filter:blur(8px);scrollbar-width:none}
+#views button{padding:8px 12px;font-size:13px;border-radius:var(--r-pill);background:#0b1016d9;backdrop-filter:blur(8px)}
+#panel{height:100dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border-left:1px solid var(--line);padding:18px 16px 28px;scrollbar-width:thin;scrollbar-color:#33414f transparent}
+#panel h2{font-size:12px;margin:0;color:var(--muted);text-transform:uppercase;letter-spacing:.13em;font-weight:800}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.panel-head strong{font-size:20px;font-weight:800;letter-spacing:.01em}
+#buildcount{font-family:var(--mono);font-size:12px;color:var(--amber)}
+#catnav{position:sticky;top:-18px;z-index:4;display:flex;gap:6px;overflow-x:auto;padding:14px 0 10px;margin:0 -2px 6px;background:#10161ff0;backdrop-filter:blur(10px);scrollbar-width:none}
 #catnav::-webkit-scrollbar{display:none}
-#catnav button{white-space:nowrap;padding:8px 11px;border-radius:999px;font-size:13px}
-.card{border:1px solid #ffffff1c;background:#16202a;border-radius:16px;padding:13px;margin:10px 0;scroll-margin-top:58px}
-.card>h2{margin-bottom:10px}
-.group-label{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffd58a;margin:12px 0 7px}
+#catnav button{white-space:nowrap;padding:8px 13px;border-radius:var(--r-pill);font-size:13px;font-weight:650;min-height:38px}
+.card{border:1px solid var(--line);background:linear-gradient(180deg,var(--card2),var(--card));border-radius:var(--r-lg);padding:15px;margin:12px 0;scroll-margin-top:104px}
+.card>h2{margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card>h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.group-label{font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--amber);margin:14px 0 8px}
 .group-label:first-of-type{margin-top:0}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-button{padding:10px 12px;border-radius:12px;border:1px solid #ffffff2a;background:#232c35;color:#eef2f5;font-size:14px;cursor:pointer;text-align:left}
-button:hover{border-color:#ffffff55}button:focus-visible,input:focus-visible{outline:3px solid #ffd58a;outline-offset:2px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}button.on{background:#2f6fb2;border-color:#5ea2dd}
-button small{display:block;font-size:11px;color:#c7d0d8;margin-top:2px}
-.swatch{width:44px;height:44px;border-radius:50%;padding:0;border:2px solid #ffffff44}
-.swatch.on{border-color:#fff;outline:2px solid #2f6fb2}
-#credit,#note{font-size:12px;color:#93a1ad;line-height:1.5;margin-top:9px}
-.paint-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-.paint-tools input[type=color]{width:52px;height:44px;border:1px solid #ffffff2a;border-radius:12px;background:#232c35;padding:4px;cursor:pointer}
-.paint-tools input[type=text]{width:112px;padding:11px;border-radius:12px;border:1px solid #ffffff2a;background:#232c35;color:#eef2f5;font-size:15px;text-transform:uppercase}
-#paintcode{font-size:13px;color:#ffd58a;width:100%}
-.finishrow{margin-top:8px}
-a{color:#7db8e8}
-#buildsummary{position:sticky;bottom:-28px;margin:16px -16px -28px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#0d141cf5;border-top:1px solid #ffffff24;backdrop-filter:blur(10px);z-index:5}
-#buildsummary h2{color:#ffd58a;margin-bottom:6px}
-#buildlist{font-size:13px;color:#c7d0d8;line-height:1.55;max-height:112px;overflow:auto}
-.summary-actions{display:flex;gap:8px;margin-top:10px}.summary-actions button{flex:1;text-align:center}
-footer{font-size:12px;color:#93a1ad;line-height:1.6;border-top:1px solid #ffffff1a;margin-top:20px;padding-top:14px}
+button{padding:10px 12px;min-height:44px;border-radius:var(--r-md);border:1px solid var(--line);background:#212c38;color:var(--text);font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;text-align:left;transition:border-color .18s,background .18s,transform .18s}
+button:hover{border-color:var(--line2);background:#27333f}
+button:active{transform:scale(.985)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+button.on{background:var(--accent-soft);border-color:var(--accent-hi);box-shadow:inset 0 0 0 1px var(--accent-hi)}
+button small{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:2px}
+.swatch{width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;border:2px solid #ffffff44}
+.swatch.on{border-color:#fff;outline:3px solid var(--accent);box-shadow:none}
+#credit,#note{font-size:12px;color:var(--faint);line-height:1.55;margin-top:10px}
+#modelsearch{width:100%;padding:12px 14px;margin-bottom:12px;border-radius:var(--r-md);border:1px solid var(--line2);background:#0d131b;color:var(--text);font-family:var(--font);font-size:15px}
+#modelsearch::placeholder{color:var(--faint)}
+#nomatch{display:none;font-size:13px;color:var(--muted);padding:6px 2px}
+.paint-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.paint-tools input[type=color]{width:52px;height:44px;border:1px solid var(--line2);border-radius:var(--r-md);background:#212c38;padding:4px;cursor:pointer}
+.paint-tools input[type=text]{width:118px;padding:11px;border-radius:var(--r-md);border:1px solid var(--line2);background:#0d131b;color:var(--text);font-family:var(--mono);font-size:15px;text-transform:uppercase}
+#paintcode{font-family:var(--mono);font-size:12.5px;color:var(--amber);width:100%}
+.finishrow{margin-top:10px}
+a{color:#8fc3ee}
+#buildsummary{position:sticky;bottom:-28px;margin:16px -16px -28px;padding:15px 16px calc(15px + env(safe-area-inset-bottom));background:#0a0f16f5;border-top:2px solid var(--accent);backdrop-filter:blur(12px);z-index:5}
+#buildsummary h2{color:var(--text);margin-bottom:6px}
+#buildlist{font-size:13px;color:var(--muted);line-height:1.55;max-height:112px;overflow:auto}
+.summary-actions{display:flex;gap:8px;margin-top:11px}.summary-actions button{flex:1;text-align:center}
+#copylink{background:var(--accent);border-color:var(--accent-hi);color:#fff;font-weight:750}
+#copylink:hover{background:var(--accent-hi)}
+footer{font-size:12px;color:var(--faint);line-height:1.65;border-top:1px solid var(--line);margin-top:22px;padding-top:15px}
+/* ---- home landing ---- */
+#home{position:fixed;inset:0;z-index:20;display:flex;align-items:center;
+ background:linear-gradient(90deg,#070b10f2 0%,#070b10d9 46%,#070b1040 78%,transparent 100%)}
+#home[hidden]{display:none}
+/* landing is clean: builder chrome hides until you enter */
+body.home-open #app{grid-template-columns:minmax(0,1fr)}
+body.home-open #panel{display:none}
+body.home-open header,body.home-open #status,body.home-open #replay,body.home-open #views,body.home-open #vehiclechip{visibility:hidden}
+.home-inner{max-width:560px;padding:32px 28px 32px max(28px,6vw)}
+.home-inner .wip{margin-bottom:18px}
+.home-logo{font-size:clamp(44px,8vw,72px);font-weight:900;letter-spacing:.05em;text-transform:uppercase;line-height:.95;margin:0}
+.home-logo .mode{color:var(--accent-hi)}
+.home-tag{font-size:clamp(17px,2.6vw,21px);line-height:1.45;color:var(--text);margin:16px 0 0;font-weight:600}
+.home-sub{font-size:15px;line-height:1.6;color:var(--muted);margin:10px 0 0}
+.home-steps{display:flex;gap:14px;margin:24px 0 4px;flex-wrap:wrap}
+.home-steps div{font-size:12.5px;color:var(--muted);line-height:1.45;max-width:136px}
+.home-steps b{display:block;font-family:var(--mono);color:var(--accent-hi);font-size:13px;margin-bottom:3px}
+.home-cta{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.home-cta button{min-height:54px;padding:14px 22px;font-size:16px;font-weight:750;border-radius:15px;text-align:center}
+#cta-search{background:var(--accent);border-color:var(--accent-hi);color:#fff}
+#cta-search:hover{background:var(--accent-hi)}
+#cta-scan{background:#ffffff14;border-color:var(--line2);backdrop-filter:blur(8px)}
+.home-stats{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:22px;letter-spacing:.04em}
+.scan-steps{margin:0;padding-left:20px;font-size:13.5px;line-height:1.65;color:var(--muted)}
+.scan-steps b{color:var(--text)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(max-width:860px){
  #app{display:flex;flex-direction:column;height:100dvh}
  #bay{flex:0 0 52dvh;height:52dvh;position:relative}
- #panel{flex:1;height:auto;min-height:0;border-left:0;border-top:1px solid #ffffff2a;border-radius:20px 20px 0 0;margin-top:-14px;z-index:6;padding-top:12px;box-shadow:0 -12px 32px #0008}
- header{padding:12px 14px}h1{font-size:24px}header p{font-size:12px}
- #status{top:76px;left:14px}#replay{top:70px;padding:8px 10px;font-size:13px}
+ #panel{flex:1;height:auto;min-height:0;border-left:0;border-top:1px solid var(--line2);border-radius:22px 22px 0 0;margin-top:-14px;z-index:6;padding-top:14px;box-shadow:0 -14px 36px #000a}
+ header{padding:13px 14px}h1{font-size:21px}header p{font-size:12px}
+ #status{top:80px;left:14px}#replay{top:74px;padding:8px 10px;font-size:13px;min-height:40px}
  #vehiclechip{left:12px;bottom:26px;font-size:13px}#views{right:10px;bottom:24px}
- #views button{padding:7px 9px;font-size:12px}
- .grid2{grid-template-columns:1fr 1fr}
- #buildlist{max-height:52px}#buildsummary{padding-top:10px}
+ #views button{padding:7px 10px;font-size:12px;min-height:38px}
+ #buildlist{max-height:52px}#buildsummary{padding-top:11px}
+ body.home-open #bay{flex:1;height:100dvh}
+ #home{align-items:flex-end;background:linear-gradient(0deg,#070b10f5 0%,#070b10d9 52%,#070b1033 82%,transparent 100%)}
+ .home-inner{padding:24px 20px calc(26px + env(safe-area-inset-bottom));max-width:none;width:100%}
+ .home-steps{gap:12px;margin-top:18px}
+ .home-cta button{flex:1}
 }
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
-</head><body>
+</head><body class="home-open">
+<div id="home" role="dialog" aria-label="ModMode home">
+<div class="home-inner">
+<span class="wip">Work in progress</span>
+<p class="home-logo">Mod<span class="mode">Mode</span></p>
+<p class="home-tag">See your truck, modded — before you spend a dollar.</p>
+<p class="home-sub">Pick your 4Runner or Tacoma, or scan your own. Swap paint, wheels, lift, bumpers, racks and camp gear in real 3D, then share the build with one link.</p>
+<div class="home-steps">
+<div><b>01</b>Search for your car, or scan it with your phone</div>
+<div><b>02</b>Mod it live — parts snap to measured hardpoints</div>
+<div><b>03</b>Share the exact build with a single link</div>
+</div>
+<div class="home-cta">
+<button id="cta-search">Search for your car</button>
+<button id="cta-scan">Scan your car</button>
+</div>
+<p class="home-stats">10 VEHICLES · 40+ MODS · FREE · NO SIGN-UP</p>
+</div></div>
+<script>/* shared build links open straight in the builder, no landing */
+if(location.search){document.getElementById('home').hidden=true;document.body.classList.remove('home-open');}</script>
 <div id="app">
 <section id="bay" aria-label="3D truck bay">
-<header><h1>ModMode</h1><p>Build it your way. Drag to orbit, pinch to zoom.</p></header>
+<header><div class="brand"><h1>Mod<span class="mode">Mode</span></h1>
+<p>Build it your way. Drag to orbit, pinch to zoom.</p></div>
+<span class="wip">Work in progress</span>
+<button id="homebtn" aria-label="Back to home">Home</button></header>
 <div id="status">Loading…</div>
 <button id="replay">Replay Splat Lock</button>
 <div id="vehiclechip">Loading vehicle…</div>
@@ -72,12 +150,23 @@ footer{font-size:12px;color:#93a1ad;line-height:1.6;border-top:1px solid #ffffff
 </div>
 </section>
 <aside id="panel" aria-label="Customization controls">
-<div class="panel-head"><strong>Customize</strong><span id="buildcount"></span></div>
+<div class="panel-head"><strong>Customize</strong><span class="wip">WIP</span><span id="buildcount"></span></div>
 <nav id="catnav" aria-label="Mod categories">
 <button data-go="sec-vehicle">Vehicle</button><button data-go="sec-paint">Paint</button><button data-go="sec-wheels">Wheels</button><button data-go="sec-armor">Armor</button><button data-go="sec-roof">Roof &amp; camp</button><button data-go="sec-lights">Lights</button><button data-go="sec-style">Style</button>
 </nav>
 
+<section class="card" id="sec-scan" hidden><h2>Scan your car</h2>
+<ol class="scan-steps">
+<li><b>Park in shade.</b> Overcast or open shade — sun on paint and glass leaves holes.</li>
+<li><b>Two slow orbits</b> with a splat scanner app (Scaniverse Classic Splat): one low, one high, whole truck in frame.</li>
+<li><b>Export PLY or SPZ.</b> Upload is coming soon while ModMode is a work in progress.</li>
+</ol>
+<div id="note">Until upload lands, pick the closest model below — every mod, paint code and share link already works on it.</div>
+<div class="row" style="margin-top:10px"><button id="scan-pick">Pick closest model</button></div></section>
+
 <section class="card" id="sec-vehicle"><h2>Vehicle</h2>
+<input type="search" id="modelsearch" placeholder="Search — try 2015, Mk3, Tacoma…" aria-label="Search vehicles">
+<div id="nomatch">No match yet — more cars are being added. Try a year or generation.</div>
 <div class="group-label">Toyota 4Runner</div><div class="grid2" id="models4"></div>
 <div class="group-label">Toyota Tacoma</div><div class="grid2" id="modelsTac"></div>
 <div id="credit"></div></section>
@@ -692,5 +781,29 @@ markButtons();updateBuild();
 const wantModel=new URLSearchParams(location.search).get('model');
 showModel(MODELS.some(m=>m.id===wantModel)?wantModel:
   MODELS.some(m=>m.id===state.model)?state.model:'ours');
-window.__modmode={state,showModel,refreshParts,applyPaint,applyTint,updateBuild,setView,markButtons,scene,camera,truckGroup,partsGroup,points,renderer,THREE,MODELS,get hardpoints(){return HARDPOINTS;}};
+
+/* ---- home landing, search, scan ---- */
+const homeEl=document.getElementById('home');
+function enterBuilder(targetId){homeEl.hidden=true;document.body.classList.remove('home-open');
+ if(targetId)setTimeout(()=>{const panel=document.getElementById('panel');
+   if(targetId==='sec-vehicle'||targetId==='sec-scan')panel.scrollTo({top:0,behavior:'smooth'});
+   else document.getElementById(targetId).scrollIntoView({behavior:'smooth',block:'start'});},60);}
+document.getElementById('cta-search').onclick=()=>{enterBuilder('sec-vehicle');
+ setTimeout(()=>document.getElementById('modelsearch').focus({preventScroll:true}),450);};
+document.getElementById('cta-scan').onclick=()=>{
+ document.getElementById('sec-scan').hidden=false;enterBuilder('sec-scan');};
+document.getElementById('scan-pick').onclick=()=>enterBuilder('sec-vehicle');
+document.getElementById('homebtn').onclick=()=>{homeEl.hidden=false;document.body.classList.add('home-open');};
+addEventListener('keydown',e=>{if(e.key==='Escape'){homeEl.hidden=true;document.body.classList.remove('home-open');}});
+document.getElementById('modelsearch').addEventListener('input',e=>{
+ const q=e.target.value.trim().toLowerCase();let any=false;
+ for(const m of MODELS){const show=!q||m.label.toLowerCase().includes(q);
+  modelBtns[m.id].style.display=show?'':'none';any=any||show;}
+ for(const[id,label]of[['models4','Toyota 4Runner'],['modelsTac','Toyota Tacoma']]){
+  const grid=document.getElementById(id);
+  const vis=[...grid.children].some(b=>b.style.display!=='none');
+  grid.style.display=vis?'':'none';
+  grid.previousElementSibling.style.display=vis?'':'none';}
+ document.getElementById('nomatch').style.display=any?'none':'block';});
+window.__modmode={state,showModel,refreshParts,applyPaint,applyTint,updateBuild,setView,markButtons,scene,camera,truckGroup,partsGroup,points,renderer,THREE,MODELS,get hardpoints(){return HARDPOINTS;},enterBuilder};
 </script></body></html>
