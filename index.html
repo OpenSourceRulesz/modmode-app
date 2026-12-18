@@ -52,7 +52,7 @@ footer{font-size:12px;color:#93a1ad;line-height:1.6;border-top:1px solid #ffffff
 <h2>Roof rack</h2><div class="row" id="racks"></div>
 <h2>Wheels &amp; tires</h2><div class="row" id="wheels"></div>
 <h2>Grille &amp; skid</h2><div class="row" id="extras"></div>
-<div id="note">Parts socket-fit every vehicle above (scaled and seated per model, best-effort). Fitment is visual-only — not a guarantee, and nothing here is orderable yet. Paint code is the hex + finish to order by.</div>
+<div id="note">Parts snap to measured per-model hardpoints (roof rectangle — cab only on pickups — wheel centers, bumper/grille/skid faces; manifest: assets/hardpoints.json). Fitment is visual-only — not a guarantee, and nothing here is orderable yet. Paint code is the hex + finish to order by.</div>
 <footer>
 <strong>Credits.</strong> Sketchfab models are CC BY 4.0 — full manifest with authors, sources and changes:
 <a href="assets/sketchfab/CREDITS.md">assets/sketchfab/CREDITS.md</a> ·
@@ -168,6 +168,11 @@ const state={model:'ours',paint:null,paintName:'Original',finish:'gloss',bumper:
 try{Object.assign(state,JSON.parse(localStorage.getItem('modmode-public')||'{}'));}catch(e){}
 const save=()=>{try{localStorage.setItem('modmode-public',JSON.stringify(state));}catch(e){}};
 
+/* per-model hardpoint manifest: roof rectangle (Tacoma cab only), wheel
+   centers, bumper/grille/skid faces — parts snap to sockets, no bbox guessing */
+let HARDPOINTS=null;
+const hardpointsReady=fetch('assets/hardpoints.json').then(r=>r.json())
+ .then(j=>{HARDPOINTS=j.models;}).catch(()=>{HARDPOINTS={};});
 const loader=new GLTFLoader();
 const truckGroup=new THREE.Group(),partsGroup=new THREE.Group();
 scene.add(truckGroup,partsGroup);
@@ -292,9 +297,14 @@ async function showModel(id){const def=MODELS.find(m=>m.id===id);state.model=id;
   statusEl.textContent='Could not load '+def.label+' — check connection and retry.';
   pointsHold=false;}}
 function partDef(cat,id){return PARTS[cat].find(p=>p.id===id);}
-async function refreshParts(){partsGroup.clear();
+let partsToken=0;
+async function refreshParts(){const token=++partsToken;partsGroup.clear();
+ await hardpointsReady;
+ if(token!==partsToken)return;
+ const addPart=w=>{if(token===partsToken)partsGroup.add(w);};
  const def=MODELS.find(m=>m.id===state.model);
  const front=def.front||1;
+ const hp=HARDPOINTS&&HARDPOINTS[def.id];
  const size=modelBox?modelBox.getSize(new THREE.Vector3()):new THREE.Vector3(1.92,1.82,def.len);
  const W=size.x,H=size.y,L=size.z,bodyW=Math.min(W,2.05);
  partsGroup.visible=true;
@@ -307,29 +317,41 @@ async function refreshParts(){partsGroup.clear();
        mat.color.set(0x23282e);mat.roughness=0.55;mat.metalness=0.35;}});
  const bumper=partDef('bumper',state.bumper);
  if(bumper.url)jobs.push(loadGLB(bumper.url).then(o=>{powderCoat(o);
-   const w=normalize(o,bodyW*0.94,'x');
+   const w=normalize(o,hp?hp.bumper.width:bodyW*0.94,'x');
    if(front<0)w.rotation.y=Math.PI;
-   w.position.set(0,0.1,front*(L/2-0.22));partsGroup.add(w);}).catch(()=>{}));
+   const bb=new THREE.Box3().setFromObject(w),bs=bb.getSize(new THREE.Vector3());
+   /* socket: bumper face hardpoint, part sits proud of the stock face */
+   const faceZ=hp?hp.bumper.z:front*(L/2-0.05);
+   w.position.set(0,Math.max(0.04,(hp?hp.bumper.y:0.52)-bs.y/2),
+     faceZ-front*bs.z*0.08);addPart(w);}).catch(()=>{}));
  const rack=partDef('rack',state.rack);
  if(rack.url)jobs.push(loadGLB(rack.url).then(o=>{powderCoat(o);
-   const pickup=L>5.1;
-   const w=normalize(o,pickup?L*0.32:L*0.47,'z');
-   w.position.set(0,H-0.05,pickup?front*L*0.24:-front*L*0.04);partsGroup.add(w);}).catch(()=>{}));
+   /* socket: measured roof rectangle — Tacoma cab only, never the bed */
+   const roof=hp?hp.roof:{zMin:-L*0.42,zMax:L*0.1,y:H,width:bodyW*0.62};
+   const roofLen=roof.zMax-roof.zMin;
+   const w=normalize(o,roofLen,'z');
+   const bb=new THREE.Box3().setFromObject(w),bs=bb.getSize(new THREE.Vector3());
+   if(bs.x>0.01)w.scale.x*=roof.width/bs.x;
+   w.scale.y*=1.5; /* cab-length rack otherwise scales paper-thin */
+   if(front<0)w.rotation.y=Math.PI; /* ladder toward the rear/bed */
+   w.position.set(0,roof.y-0.02,(roof.zMin+roof.zMax)/2);addPart(w);}).catch(()=>{}));
  const wheels=partDef('wheels',state.wheels);
  if(wheels.url)jobs.push(loadGLB(wheels.url).then(o=>{
-   const centers=wheelCenters&&wheelCenters.length===4?wheelCenters:
+   const centers=hp&&hp.wheels.length===4?
+     hp.wheels.map(w=>new THREE.Vector3(w.x,w.y,w.z)):
+     wheelCenters&&wheelCenters.length===4?wheelCenters:
      [[-0.82,0.4,1.4],[0.82,0.4,1.4],[-0.82,0.4,-1.4],[0.82,0.4,-1.4]]
      .map(a=>new THREE.Vector3(...a));
    for(const c of centers){const w=o.clone(true);
      const box=new THREE.Box3().setFromObject(w),sz=box.getSize(new THREE.Vector3());
      const dims=[sz.x,sz.y,sz.z],axle=dims.indexOf(Math.min(...dims));
      if(axle===1)w.rotation.z=Math.PI/2;else if(axle===2)w.rotation.y=Math.PI/2;
-     const dia=Math.max(sz.x,sz.y,sz.z),sc=(wheelDia*1.02)/dia;w.scale.setScalar(sc);
+     const dia=Math.max(sz.x,sz.y,sz.z),sc=(((hp&&hp.wheelDia)||wheelDia)*1.02)/dia;w.scale.setScalar(sc);
      const holder=new THREE.Group();holder.add(w);
      const b2=new THREE.Box3().setFromObject(holder),c2=b2.getCenter(new THREE.Vector3());
      w.position.sub(c2);holder.position.copy(c);
      if(c.x<0)holder.rotation.y=Math.PI;
-     partsGroup.add(holder);}}).catch(()=>{}));
+     addPart(holder);}}).catch(()=>{}));
  if(state.grille){const g=new THREE.Group();
    const cv=document.createElement('canvas');cv.width=256;cv.height=128;
    const cx=cv.getContext('2d');cx.fillStyle='#101216';cx.fillRect(0,0,256,128);
@@ -339,20 +361,24 @@ async function refreshParts(){partsGroup.clear();
        const px=x+10*Math.cos(a),py=y+10*Math.sin(a);k?cx.lineTo(px,py):cx.moveTo(px,py);}
      cx.closePath();cx.stroke();}
    const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
-   const upper=new THREE.Mesh(new THREE.BoxGeometry(bodyW*0.52,H*0.12,0.05),
+   const gw=hp?hp.grille.width:bodyW*0.52;
+   const upper=new THREE.Mesh(new THREE.BoxGeometry(gw,H*0.12,0.05),
      new THREE.MeshStandardMaterial({map:tex,roughness:0.7}));
    upper.position.set(0,H*0.56,0);g.add(upper);
-   const lower=new THREE.Mesh(new THREE.BoxGeometry(bodyW*0.58,H*0.19,0.05),
+   const lower=new THREE.Mesh(new THREE.BoxGeometry(gw*1.12,H*0.19,0.05),
      new THREE.MeshStandardMaterial({color:0x14171b,roughness:0.85}));
    lower.position.set(0,H*0.33,0.02);lower.rotation.x=0.18;g.add(lower);
    for(let i=-1;i<=1;i++){const dot=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.035,0.02),
      new THREE.MeshStandardMaterial({color:0x3a2a10,emissive:0xff9a1e,emissiveIntensity:1.6}));
      dot.position.set(i*bodyW*0.1,H*0.645,0.02);g.add(dot);}
    if(front<0)g.rotation.y=Math.PI;
-   g.position.set(0,0,front*(L/2-0.03));partsGroup.add(g);}
- if(state.skid){const skid=new THREE.Mesh(new THREE.BoxGeometry(bodyW*0.5,0.04,L*0.24),
+   g.position.set(0,hp?hp.grille.y-H*0.55:0,hp?hp.grille.z+front*0.015:front*(L/2-0.03));
+   addPart(g);}
+ if(state.skid){const skid=new THREE.Mesh(
+   new THREE.BoxGeometry(hp?hp.skid.width:bodyW*0.5,0.04,0.85),
    new THREE.MeshStandardMaterial({color:0xb9c0c7,metalness:0.85,roughness:0.35}));
-   skid.position.set(0,0.2,front*(L/2-L*0.1));skid.rotation.x=-front*0.42;partsGroup.add(skid);}
+   skid.position.set(0,0.3,hp?hp.skid.z-front*0.22:front*(L/2-0.55));
+   skid.rotation.x=-front*0.35;addPart(skid);}
  await Promise.all(jobs);updateQuote();}
 function money(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function updateQuote(){const lines=[];let parts=0,labor=0;
@@ -416,5 +442,5 @@ markButtons();updateQuote();
 const wantModel=new URLSearchParams(location.search).get('model');
 showModel(MODELS.some(m=>m.id===wantModel)?wantModel:
   MODELS.some(m=>m.id===state.model)?state.model:'ours');
-window.__modmode={state,showModel,refreshParts,applyPaint,scene,camera,truckGroup,partsGroup,points,renderer,THREE,MODELS};
+window.__modmode={state,showModel,refreshParts,applyPaint,scene,camera,truckGroup,partsGroup,points,renderer,THREE,MODELS,get hardpoints(){return HARDPOINTS;}};
 </script></body></html>
