@@ -456,7 +456,7 @@ const MODELS=[
   credit:'“[FREE] Datsun 280Z” by Martin Trafas, CC BY 4.0 via Sketchfab (simplified for web).'},
  {id:'f150',label:'Ford F-150 Raptor',url:'assets/sketchfab/ford-f150-raptor.glb',len:5.91,group:'ford',type:'offroad',front:-1,
   credit:'“Ford F-150 Raptor” by Vehsource | VHS Mods, CC BY 4.0 via Sketchfab (simplified for web).'},
- {id:'mustang',label:'Ford Mustang GT Drift',url:'assets/sketchfab/ford-mustang-gt-drift.glb',len:4.78,group:'ford',type:'tuner',
+ {id:'mustang',label:'Ford Mustang GT Drift',url:'assets/sketchfab/ford-mustang-gt-drift.glb',len:4.78,group:'ford',type:'tuner',front:-1,
   credit:'“Ford Mustang GT Drift Spec” by blakebella, CC BY 4.0 via Sketchfab (simplified for web).'},
  {id:'silverado',label:'2019 Silverado Trail Boss',url:'assets/sketchfab/chevrolet-silverado-trail-boss.glb',len:5.89,group:'trucks',type:'offroad',
   credit:'“2019 Chevrolet Silverado Trail Boss Z71” by Ddiaz Design, CC BY 4.0 via Sketchfab (simplified for web).'},
@@ -464,7 +464,7 @@ const MODELS=[
   credit:'“GMC SIERRA HD2500” by 01 (brayaj691), CC BY 4.0 via Sketchfab (simplified for web).'},
  {id:'corvette',label:'Chevrolet Corvette C7',url:'assets/sketchfab/chevrolet-corvette-c7.glb',len:4.49,group:'tuner',type:'tuner',
   credit:'“Chevrolet Corvette (C7)” by Martin Trafas, CC BY 4.0 via Sketchfab (simplified for web).'},
- {id:'ramtrx',label:'Ram TRX Sandblast',url:'assets/sketchfab/dodge-ram-trx.glb',len:5.94,group:'trucks',type:'offroad',
+ {id:'ramtrx',label:'Ram TRX Sandblast',url:'assets/sketchfab/dodge-ram-trx.glb',len:5.94,group:'trucks',type:'offroad',front:-1,
   credit:'“Dodge RAM TRX Sandblast Edition” by 𝑵 (sickmyself8), CC BY 4.0 via Sketchfab (simplified for web).'},
  {id:'landcruiser',label:'2017 Land Cruiser J200',url:'assets/sketchfab/toyota-land-cruiser-j200.glb',len:4.95,group:'suv',type:'offroad',
   credit:'“Toyota Land Cruiser J200 2017” by David_Holiday, CC BY 4.0 via Sketchfab (simplified for web).'},
@@ -772,7 +772,7 @@ async function showModel(id){const def=MODELS.find(m=>m.id===id);state.model=id;
       .map(a=>new THREE.Vector3(...a));}}
   collectBodyMats(wrap);applyPaint();applyTint();
   pointsHold=false;statusEl.textContent='Mods update live';
-  refreshParts();
+  refreshParts();setView('hero');
  }catch(e){console.error(e);if(token!==modelToken)return;
   statusEl.textContent='Could not load '+def.label+' — check connection and retry.';
   pointsHold=false;}}
