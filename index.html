@@ -1,133 +1,277 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ModMode — 4Runner bay</title>
+<title>ModMode — see parts on your truck</title>
+<meta name="description" content="ModMode: orbit a 4Runner, try bumpers, racks, wheels, grille, skid and paint, and get an itemized quote.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛻</text></svg>">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#101418;color:#eef2f5;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-#app{position:fixed;inset:0}canvas{display:block;touch-action:none}
-header{position:fixed;top:0;left:0;right:0;padding:14px 16px;pointer-events:none;background:linear-gradient(#000a,transparent)}
-h1{margin:0;font-size:24px;letter-spacing:.02em}header p{margin:2px 0 0;color:#c7d0d8;font-size:13px}
-#bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:#171d23ee;border:1px solid #ffffff22;border-radius:18px;padding:10px;backdrop-filter:blur(8px)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0}
-label{font-size:12px;color:#aeb9c2;width:52px}
-button{flex:1;min-width:74px;padding:12px 8px;border-radius:12px;border:1px solid #ffffff2a;background:#232c35;color:#eef2f5;font-size:15px}
-button.on{background:#f59e0b;color:#171207;border-color:#f59e0b;font-weight:700}
-#credit{font-size:11px;color:#93a1ad;margin-top:6px;line-height:1.4}
-#credit a{color:#c7d0d8}
-#status{position:fixed;top:76px;left:16px;font-size:13px;color:#ffd58a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0e1319;color:#eef2f5}
+#bay{position:relative;height:62vh;min-height:380px}canvas{display:block;touch-action:none}
+header{position:absolute;top:0;left:0;right:0;padding:14px 16px;pointer-events:none;background:linear-gradient(#000b,transparent);z-index:3}
+h1{margin:0;font-size:26px}header p{margin:2px 0 0;color:#c7d0d8;font-size:13px}
+#status{position:absolute;top:78px;left:16px;font-size:13px;color:#ffd58a;z-index:3;text-shadow:0 1px 4px #000}
+#replay{position:absolute;right:12px;top:78px;z-index:3}
+main{max-width:860px;margin:0 auto;padding:14px 14px 110px}
+h2{font-size:15px;margin:20px 0 8px;color:#aeb9c2;text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{padding:11px 14px;border-radius:12px;border:1px solid #ffffff2a;background:#232c35;color:#eef2f5;font-size:15px;cursor:pointer}
+button.on{background:#2f6fb2;border-color:#2f6fb2}
+button small{display:block;font-size:11px;color:#c7d0d8}
+.swatch{width:46px;height:46px;border-radius:50%;padding:0;border:2px solid #ffffff44}
+.swatch.on{border-color:#fff;outline:2px solid #2f6fb2}
+#credit,#note{font-size:12px;color:#93a1ad;line-height:1.5;margin-top:8px}
+a{color:#7db8e8}
+#quote{position:fixed;left:0;right:0;bottom:0;background:#171d23f2;border-top:1px solid #ffffff22;padding:10px 16px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(8px);z-index:5}
+#quote .tot{display:flex;justify-content:space-between;font-size:18px;font-weight:700}
+#qitems{font-size:12px;color:#aeb9c2;line-height:1.6;max-height:72px;overflow:auto}
+footer{font-size:12px;color:#93a1ad;line-height:1.6;border-top:1px solid #ffffff1a;margin-top:28px;padding-top:14px}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 </head><body>
-<div id="app"></div>
-<header><h1>ModMode</h1><p>Your 4Runner, in the bay — drag to orbit, pinch to zoom.</p></header>
-<div id="status">Loading truck…</div>
-<div id="bar">
- <div class="row"><label>Wheels</label><button id="wStock">Stock</button><button id="wSketch" class="on">Sketchfab Offroad</button></div>
- <div class="row"><label>Tires</label><button data-tire="265">265</button><button data-tire="275">275</button><button data-tire="285" class="on">285</button></div>
- <div class="row"><label>Build</label><button id="lift">+2″ lift</button><button id="lightbar">Light bar</button><button id="paint">Red paint</button></div>
- <div id="credit">Wheel: “Offroad Truck Wheel” by andersonfo, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, via <a href="https://sketchfab.com/3d-models/offroad-truck-wheel-6ebc61a1e30a4472ae456e8153d0fc82">Sketchfab</a> (rescaled to tire size). Truck shell: ModMode generated prototype from photos. Parts shown are visual previews, not fitment guarantees.</div>
+<div id="bay">
+<header><h1>ModMode</h1><p>Your truck. Real parts. One quote. Drag to orbit, pinch to zoom.</p></header>
+<div id="status">Loading…</div>
+<button id="replay">Replay Splat Lock</button>
 </div>
+<main>
+<h2>Vehicle</h2><div class="row" id="models"></div><div id="credit"></div>
+<h2>Paint</h2><div class="row" id="paints"></div>
+<h2>Bumper</h2><div class="row" id="bumpers"></div>
+<h2>Roof rack</h2><div class="row" id="racks"></div>
+<h2>Wheels &amp; tires</h2><div class="row" id="wheels"></div>
+<h2>Grille &amp; skid</h2><div class="row" id="extras"></div>
+<div id="note">Parts fit the “Ours · eye pick” model in this prototype. Fitment is visual-only — not a guarantee, and nothing here is orderable yet.</div>
+<footer>
+<strong>Credits.</strong> Sketchfab models are CC BY 4.0 — full manifest with authors, sources and changes:
+<a href="assets/sketchfab/CREDITS.md">assets/sketchfab/CREDITS.md</a> ·
+<a href="https://github.com/OpenSourceRulesz/modmode-app">source on GitHub</a>.<br>
+“Offroad Truck Wheel” by andersonfo, CC BY 4.0 via Sketchfab (rescaled). Eye-pick shell: ModMode generated prototype from photos of the owner's 2024 4Runner SR5.<br>
+Toyota, 4Runner, Tacoma, TRD, ARB, SDC and other brand/model names belong to their owners; the CC BY licenses cover the 3D models, not trademarks. Visual previews only.
+</footer>
+</main>
+<div id="quote"><div id="qitems">Stock — no parts added yet.</div>
+<div class="tot"><span>Quote total</span><span id="qtotal">$0.00</span></div></div>
+
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
-const app=document.getElementById('app'), status=document.getElementById('status');
+const bay=document.getElementById('bay'),statusEl=document.getElementById('status');
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight);
-renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
-app.appendChild(renderer.domElement);
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x101418);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.05;
+bay.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x141b23);
 const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
-const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,0.1,100);
-camera.position.set(5.4,2.2,5.6);
-if(innerWidth<innerHeight) camera.position.multiplyScalar(1.55); // fit truck on portrait phones
+const camera=new THREE.PerspectiveCamera(42,1,0.1,100);camera.position.set(5.6,2.3,6.0);
 const controls=new OrbitControls(camera,renderer.domElement);
-controls.target.set(0,0.85,0); controls.enableDamping=true; controls.maxPolarAngle=Math.PI*0.52; controls.minDistance=3; controls.maxDistance=14;
-scene.add(new THREE.HemisphereLight(0xffffff,0x2a3138,0.7));
-const sun=new THREE.DirectionalLight(0xffffff,2.2); sun.position.set(4,7,3); scene.add(sun);
-// floor + parking lines
-const floor=new THREE.Mesh(new THREE.CircleGeometry(5.2,64),new THREE.MeshStandardMaterial({color:0x1b222a,roughness:0.95}));
-floor.rotation.x=-Math.PI/2; scene.add(floor);
-const lineMat=new THREE.MeshBasicMaterial({color:0x3b82f6});
-for(const x of[-1.25,1.25]){const l=new THREE.Mesh(new THREE.PlaneGeometry(0.06,5.6),lineMat);l.rotation.x=-Math.PI/2;l.position.set(x,0.005,0);scene.add(l);}
+controls.target.set(0,0.8,0);controls.enableDamping=true;controls.maxPolarAngle=1.52;controls.minDistance=3;controls.maxDistance=16;
+scene.add(new THREE.HemisphereLight(0xdfeaf5,0x2a2f26,0.7));
+const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(4,7,3);scene.add(sun);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(7,48),new THREE.MeshStandardMaterial({color:0x1d262f,roughness:0.95}));
+floor.rotation.x=-Math.PI/2;scene.add(floor);
+for(const x of[-1.25,1.25]){const l=new THREE.Mesh(new THREE.PlaneGeometry(0.06,5.8),new THREE.MeshBasicMaterial({color:0x3d6ea5}));
+l.rotation.x=-Math.PI/2;l.position.set(x,0.006,0);scene.add(l);}
+function resize(){const w=bay.clientWidth,h=bay.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
 
-const truck=new THREE.Group(); scene.add(truck);          // lifts
-const wheelsGroup=new THREE.Group(); scene.add(wheelsGroup); // stays on ground
-let stockWheels=[], centers=[], sketchWheels=[], paintMats=[];
-let tire=285, useSketch=true, lifted=false;
-const TIRE_OD={265:0.802,275:0.817,285:0.831};
+/* ---- gaussian-splat-style loading points ---- */
+const N=9000,pos=new Float32Array(N*3),scat=new Float32Array(N*3),col=new Float32Array(N*3);
+for(let i=0;i<N;i++){const t=Math.random();
+  let x,y,z; // rough 4Runner silhouette: body box + cabin box
+  if(t<0.62){x=(Math.random()-0.5)*1.9;y=0.25+Math.random()*0.85;z=(Math.random()-0.5)*4.8;}
+  else if(t<0.9){x=(Math.random()-0.5)*1.7;y=1.1+Math.random()*0.65;z=-0.4+(Math.random()-0.5)*2.9;}
+  else{const s=Math.random()<0.5?-1:1,f=Math.random()<0.5?-1:1;
+    x=s*0.82+(Math.random()-0.5)*0.26;y=0.4+(Math.random()-0.5)*0.8;z=f*1.4+(Math.random()-0.5)*0.8;}
+  pos.set([x,y,z],i*3);
+  const a=Math.random()*Math.PI*2,r=3+Math.random()*4;
+  scat.set([Math.cos(a)*r,Math.random()*4,Math.sin(a)*r],i*3);
+  const c=new THREE.Color(y>1.05&&t>=0.62?0x9fc6e8:0xf2f4f6).multiplyScalar(0.75+Math.random()*0.25);
+  col.set([c.r,c.g,c.b],i*3);}
+const pgeo=new THREE.BufferGeometry();
+pgeo.setAttribute('position',new THREE.BufferAttribute(scat.slice(),3));
+pgeo.setAttribute('color',new THREE.BufferAttribute(col,3));
+const points=new THREE.Points(pgeo,new THREE.PointsMaterial({size:0.035,vertexColors:true,transparent:true,opacity:0.95,depthWrite:false}));
+scene.add(points);
+let converge=0,convergeTarget=1,pointsHold=false;
+document.getElementById('replay').onclick=()=>{converge=0;convergeTarget=1;points.visible=true;pointsHold=false;};
+function tickPoints(dt){converge+=(convergeTarget-converge)*Math.min(1,dt*1.6);
+  const e=converge*converge*(3-2*converge),arr=pgeo.attributes.position.array;
+  for(let i=0;i<N*3;i++)arr[i]=scat[i]+(pos[i]-scat[i])*e;
+  pgeo.attributes.position.needsUpdate=true;
+  points.rotation.y=(1-e)*0.9;
+  if(converge>0.985&&!pointsHold)points.visible=false;}
 
-function fitSketch(){
-  for(const w of sketchWheels){
-    const od=TIRE_OD[tire];
-    w.scale.set(tire/1000/0.453, od/1.206, od/1.206); // axle X width, diameter Y/Z
-    w.position.y=od/2;
-  }
-}
-function refresh(){
-  for(const n of stockWheels) n.visible=!useSketch;
-  for(const w of sketchWheels) w.visible=useSketch;
-  fitSketch();
-  truck.position.y=lifted?0.051:0;
-  document.getElementById('wStock').classList.toggle('on',!useSketch);
-  document.getElementById('wSketch').classList.toggle('on',useSketch);
-  document.querySelectorAll('[data-tire]').forEach(b=>b.classList.toggle('on',+b.dataset.tire===tire));
-  document.getElementById('lift').classList.toggle('on',lifted);
-}
+/* ---- catalog ---- */
+const MODELS=[
+ {id:'ours',label:'Ours · eye pick',url:'assets/eye-pick.glb',len:4.83,parts:true,
+  credit:'Eye-pick shell: ModMode generated prototype from photos of the owner’s 2024 Toyota 4Runner SR5.'},
+ {id:'y2015',label:'2015 4Runner',url:'assets/sketchfab/2015-toyota-4runner.glb',len:4.83,
+  credit:'“2015 Toyota 4Runner” by David_Holiday, CC BY 4.0 via Sketchfab.'},
+ {id:'y2011',label:'2011 4Runner',url:'assets/sketchfab/toyota-4runner-2011.glb',len:4.83,
+  credit:'“Toyota 4Runner 2011” by Nieve5677, CC BY 4.0 via Sketchfab.'},
+ {id:'mk4',label:'Mk4 4Runner stock',url:'assets/sketchfab/toyota-4runner-mk4-stock.glb',len:4.80,
+  credit:'“Toyota 4Runner Mk4 Stock” by Pitstop 3D, CC BY 4.0 via Sketchfab.'},
+ {id:'tacoma',label:'Tacoma TRD',url:'assets/sketchfab/toyota-tacoma-trd.glb',len:5.39,
+  credit:'“Toyota Tacoma TRD” by LagzDesign, CC BY 4.0 via Sketchfab.'}];
+const PAINTS=[['Original',null],['White','#f4f6f8'],['Black','#15181c'],['Red','#b3202c'],
+ ['Blue','#2456a6'],['Green','#2e5d43'],['Gray','#7a828c'],['Tan','#c2a878']];
+const PARTS={
+ bumper:[{id:'stock',label:'Stock bumper',price:0,labor:0},
+  {id:'arb',label:'ARB bull bar',sub:'Mathaous · CC BY',url:'assets/sketchfab/arb-wraith-bumper.glb',price:1450,labor:320},
+  {id:'tflex',label:'T-FLEX plate + hoop',sub:'T-FLEX CAD ST · CC BY',url:'assets/sketchfab/offroad-bumper-tflex.glb',price:1190,labor:300},
+  {id:'bash',label:'Bash bar',sub:'Driv9 · CC BY',url:'assets/sketchfab/bash-bar.glb',price:640,labor:220}],
+ rack:[{id:'none',label:'No rack',price:0,labor:0},
+  {id:'rack',label:'Roof rack + ladder',sub:'Italo Cassini · CC BY',url:'assets/sketchfab/roof-rack-with-ladder.glb',price:980,labor:180}],
+ wheels:[{id:'stock',label:'Stock wheels',price:0,labor:0},
+  {id:'anderson',label:'Sketchfab Offroad',sub:'andersonfo · CC BY',url:'assets/offroad-wheel.glb',price:1640,labor:160},
+  {id:'sdc',label:'SDC all-terrain',sub:'SDC PERFORMANCE · CC BY',url:'assets/sketchfab/all-terrain-wheel-sdc.glb',price:1780,labor:160},
+  {id:'gary',label:'Offroad SUV wheel',sub:'Gary J.A. Lowell · CC BY',url:'assets/sketchfab/offroad-suv-wheel.glb',price:1520,labor:160}],
+ extras:[{id:'grille',label:'TRD-style heritage grille',price:420,labor:120,toggle:true},
+  {id:'skid',label:'Stamped skid plate',price:380,labor:110,toggle:true}]};
+const state={model:'ours',paint:null,bumper:'stock',rack:'none',wheels:'stock',grille:false,skid:false};
+try{Object.assign(state,JSON.parse(localStorage.getItem('modmode-public')||'{}'));}catch(e){}
+const save=()=>{try{localStorage.setItem('modmode-public',JSON.stringify(state));}catch(e){}};
 
 const loader=new GLTFLoader();
-loader.load('assets/eye-pick.glb',g=>{
-  const model=g.scene; truck.add(model);
-  model.traverse(o=>{
-    if(o.name&&/^wheel_/.test(o.name)) stockWheels.push(o);
-    if(o.name&&/_tire$/.test(o.name)){
-      const box=new THREE.Box3().setFromObject(o), c=box.getCenter(new THREE.Vector3());
-      centers.push(c);
-    }
-    // paintable panels: clone shared material, skip glasshouse
-    if(o.isMesh&&o.name&&o.name!=='glasshouse'&&!/^(wheel_|brake|arch_)/.test(o.name)){
-      o.material=o.material.clone(); paintMats.push(o.material);
-    }
-  });
-  for(const o of stockWheels) wheelsGroup.attach(o); // stay grounded under lift
-  status.textContent='Loading wheels…';
-  loader.load('assets/offroad-wheel.glb',wg=>{
-    for(const c of centers){
-      const holder=new THREE.Group();
-      const w=wg.scene.clone(true);
-      // center the wheel geometry on holder origin; rim face is +X in source
-      const box=new THREE.Box3().setFromObject(w), ctr=box.getCenter(new THREE.Vector3());
-      w.position.sub(ctr); holder.add(w);
-      holder.position.set(c.x,0,c.z);
-      if(c.x<0) holder.rotation.y=Math.PI; // rim face outward both sides
-      wheelsGroup.add(holder); sketchWheels.push(holder);
-    }
-    status.textContent='';
-    refresh();
-  },undefined,e=>{status.textContent='Wheel failed to load';console.error(e);});
-},undefined,e=>{status.textContent='Truck failed to load';console.error(e);});
+const truckGroup=new THREE.Group(),partsGroup=new THREE.Group();
+scene.add(truckGroup,partsGroup);
+let currentModel=null,stockWheelNodes=[],wheelCenters=null,bodyMats=[];
+const cache={};
+function loadGLB(url,onprog){if(cache[url])return Promise.resolve(cache[url].clone(true));
+ return new Promise((res,rej)=>loader.load(url,g=>{cache[url]=g.scene;res(g.scene.clone(true));},
+  e=>{if(onprog&&e.total)onprog(e.loaded/e.total);},rej));}
+function normalize(obj,targetLen,axis='z'){const box=new THREE.Box3().setFromObject(obj);
+ const size=box.getSize(new THREE.Vector3()),ctr=box.getCenter(new THREE.Vector3());
+ const horiz=Math.max(size.x,size.z);
+ if(axis==='z'&&size.x>size.z)obj.rotation.y=Math.PI/2;
+ if(axis==='x'&&size.z>size.x)obj.rotation.y=Math.PI/2;
+ const s=targetLen/horiz;obj.scale.setScalar(s);
+ const wrap=new THREE.Group();wrap.add(obj);
+ const b2=new THREE.Box3().setFromObject(wrap),c2=b2.getCenter(new THREE.Vector3());
+ obj.position.x-=c2.x;obj.position.z-=c2.z;obj.position.y-=b2.min.y;
+ return wrap;}
+function collectBodyMats(root){bodyMats=[];const seen=new Set();
+ root.traverse(o=>{if(!o.isMesh)return;
+  if(/glass|wheel_|brake|arch_|tire|tyre|light|lamp|lens/i.test(o.name||''))return;
+  for(const m of[].concat(o.material)){if(!m||seen.has(m))continue;seen.add(m);
+   if(/glass|tire|tyre|chrome|light|lens/i.test(m.name||''))continue;
+   m.userData.origColor=m.color?m.color.clone():null;bodyMats.push(m);}});}
+function applyPaint(){for(const m of bodyMats){if(!m.color)continue;
+  if(state.paint)m.color.set(state.paint);else if(m.userData.origColor)m.color.copy(m.userData.origColor);}}
 
-// light bar (authored preview part, roof-mounted)
-const lightbar=new THREE.Group();
-const barBody=new THREE.Mesh(new THREE.BoxGeometry(1.07,0.09,0.09),new THREE.MeshStandardMaterial({color:0x111417,roughness:0.5,metalness:0.6}));
-lightbar.add(barBody);
-const lens=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.055,0.012),new THREE.MeshStandardMaterial({color:0xfff2c4,emissive:0xffdf8a,emissiveIntensity:1.6}));
-lens.position.z=0.05; lightbar.add(lens);
-for(const x of[-0.45,0.45]){const leg=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.12,0.05),barBody.material);leg.position.set(x,-0.09,0);lightbar.add(leg);}
-lightbar.position.set(0,1.94,0.55); lightbar.visible=false; truck.add(lightbar);
+async function showModel(id){const def=MODELS.find(m=>m.id===id);state.model=id;save();markButtons();
+ document.getElementById('credit').textContent=def.credit;
+ converge=0;convergeTarget=1;points.visible=true;pointsHold=true;
+ statusEl.textContent='Loading '+def.label+'…';
+ try{const obj=await loadGLB(def.url,p=>statusEl.textContent='Loading '+def.label+' '+Math.round(p*100)+'%');
+  truckGroup.clear();stockWheelNodes=[];wheelCenters=null;
+  const wrap=normalize(obj,def.len,'z');truckGroup.add(wrap);currentModel=wrap;
+  wrap.traverse(o=>{if(o.name&&/^wheel_/.test(o.name))stockWheelNodes.push(o);});
+  if(stockWheelNodes.length){wheelCenters=stockWheelNodes.map(o=>{
+    const c=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());return c;});}
+  collectBodyMats(wrap);applyPaint();
+  pointsHold=false;statusEl.textContent=def.label+(def.parts?' — pick parts below':' — parts fit the Ours model');
+  refreshParts();
+ }catch(e){statusEl.textContent='Could not load '+def.label+' — check connection and retry.';
+  pointsHold=false;}}
+function partDef(cat,id){return PARTS[cat].find(p=>p.id===id);}
+async function refreshParts(){partsGroup.clear();
+ const def=MODELS.find(m=>m.id===state.model);
+ const show=!!def.parts;partsGroup.visible=show;
+ for(const o of stockWheelNodes)o.visible=!(show&&state.wheels!=='stock');
+ if(!show){updateQuote();return;}
+ const jobs=[];
+ const bumper=partDef('bumper',state.bumper);
+ if(bumper.url)jobs.push(loadGLB(bumper.url).then(o=>{const w=normalize(o,1.92,'x');
+   w.position.set(0,0.18,2.28);partsGroup.add(w);}).catch(()=>{}));
+ const rack=partDef('rack',state.rack);
+ if(rack.url)jobs.push(loadGLB(rack.url).then(o=>{const w=normalize(o,2.5,'z');
+   w.position.set(0,1.84,-0.15);partsGroup.add(w);}).catch(()=>{}));
+ const wheels=partDef('wheels',state.wheels);
+ if(wheels.url)jobs.push(loadGLB(wheels.url).then(o=>{
+   const centers=wheelCenters&&wheelCenters.length===4?wheelCenters:
+     [[-0.82,0.4,1.4],[0.82,0.4,1.4],[-0.82,0.4,-1.4],[0.82,0.4,-1.4]]
+     .map(a=>new THREE.Vector3(...a));
+   for(const c of centers){const w=o.clone(true);
+     const box=new THREE.Box3().setFromObject(w),size=box.getSize(new THREE.Vector3());
+     const dims=[size.x,size.y,size.z],axle=dims.indexOf(Math.min(...dims));
+     if(axle===1)w.rotation.z=Math.PI/2;else if(axle===2)w.rotation.y=Math.PI/2;
+     const dia=Math.max(size.x,size.y,size.z),s=0.802/dia;w.scale.setScalar(s);
+     const holder=new THREE.Group();holder.add(w);
+     const b2=new THREE.Box3().setFromObject(holder),c2=b2.getCenter(new THREE.Vector3());
+     w.position.sub(c2);holder.position.copy(c);
+     if(c.x<0)holder.rotation.y=Math.PI;
+     partsGroup.add(holder);}}).catch(()=>{}));
+ if(state.grille){const g=new THREE.Group();
+   const cv=document.createElement('canvas');cv.width=256;cv.height=128;
+   const cx=cv.getContext('2d');cx.fillStyle='#101216';cx.fillRect(0,0,256,128);
+   cx.strokeStyle='#3a4048';cx.lineWidth=3;
+   for(let r=0;r<6;r++)for(let c=0;c<12;c++){const x=c*22+(r%2)*11,y=r*22;
+     cx.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;
+       const px=x+10*Math.cos(a),py=y+10*Math.sin(a);k?cx.lineTo(px,py):cx.moveTo(px,py);}
+     cx.closePath();cx.stroke();}
+   const tex=new THREE.CanvasTexture(cv);
+   const upper=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.26,0.05),
+     new THREE.MeshStandardMaterial({map:tex,roughness:0.7}));
+   upper.position.set(0,1.08,2.40);g.add(upper);
+   const lower=new THREE.Mesh(new THREE.BoxGeometry(1.3,0.42,0.05),
+     new THREE.MeshStandardMaterial({color:0x14171b,roughness:0.85}));
+   lower.position.set(0,0.62,2.42);lower.rotation.x=0.18;g.add(lower);
+   for(let i=-1;i<=1;i++){const dot=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.035,0.02),
+     new THREE.MeshStandardMaterial({color:0x3a2a10,emissive:0xff9a1e,emissiveIntensity:1.6}));
+     dot.position.set(i*0.22,1.24,2.42);g.add(dot);}
+   partsGroup.add(g);}
+ if(state.skid){const skid=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.04,1.15),
+   new THREE.MeshStandardMaterial({color:0xb9c0c7,metalness:0.85,roughness:0.35}));
+   skid.position.set(0,0.22,1.95);skid.rotation.x=-0.42;partsGroup.add(skid);}
+ await Promise.all(jobs);updateQuote();}
+function money(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function updateQuote(){const lines=[];let parts=0,labor=0;
+ const add=(label,p)=>{if(p&&p.price){lines.push(label+' — '+money(p.price)+' + labor '+money(p.labor));
+   parts+=p.price;labor+=p.labor;}};
+ add(partDef('bumper',state.bumper).label,partDef('bumper',state.bumper));
+ add(partDef('rack',state.rack).label,partDef('rack',state.rack));
+ add(partDef('wheels',state.wheels).label,partDef('wheels',state.wheels));
+ if(state.grille)add('Heritage grille',partDef('extras','grille'));
+ if(state.skid)add('Skid plate',partDef('extras','skid'));
+ const tax=(parts+labor)*0.075,total=parts+labor+tax;
+ document.getElementById('qitems').innerHTML=lines.length?
+   lines.join('<br>')+'<br>Tax (7.5%) — '+money(tax)+' · visual-only fitment, not orderable yet':
+   'Stock — no parts added yet.';
+ document.getElementById('qtotal').textContent=money(total);}
 
-document.getElementById('wStock').onclick=()=>{useSketch=false;refresh();};
-document.getElementById('wSketch').onclick=()=>{useSketch=true;refresh();};
-document.querySelectorAll('[data-tire]').forEach(b=>b.onclick=()=>{tire=+b.dataset.tire;refresh();});
-document.getElementById('lift').onclick=()=>{lifted=!lifted;refresh();};
-document.getElementById('lightbar').onclick=e=>{lightbar.visible=!lightbar.visible;e.target.classList.toggle('on',lightbar.visible);};
-let red=false;
-document.getElementById('paint').onclick=e=>{red=!red;for(const m of paintMats)if(m.color)m.color.set(red?0xb91c1c:0xffffff);e.target.classList.toggle('on',red);};
+/* ---- UI ---- */
+function btn(label,sub,onclick){const b=document.createElement('button');
+ b.innerHTML=label+(sub?'<small>'+sub+'</small>':'');b.onclick=onclick;return b;}
+const modelBtns={},paintBtns={},partBtns={};
+for(const m of MODELS){const b=btn(m.label,null,()=>showModel(m.id));
+ modelBtns[m.id]=b;document.getElementById('models').appendChild(b);}
+for(const[name,hex]of PAINTS){const b=document.createElement('button');
+ b.className='swatch';b.title=name;b.setAttribute('aria-label',name+' paint');
+ b.style.background=hex||'linear-gradient(135deg,#fff 50%,#999 50%)';
+ b.onclick=()=>{state.paint=hex;save();applyPaint();markButtons();};
+ paintBtns[name]=b;document.getElementById('paints').appendChild(b);}
+for(const cat of['bumper','rack','wheels'])for(const p of PARTS[cat]){
+ const b=btn(p.label,p.sub||(p.price?money(p.price):null),
+   ()=>{state[cat]=p.id;save();markButtons();refreshParts();});
+ partBtns[cat+':'+p.id]=b;document.getElementById(cat==='rack'?'racks':cat+'s').appendChild(b);}
+for(const p of PARTS.extras){const b=btn(p.label,money(p.price),
+  ()=>{state[p.id]=!state[p.id];save();markButtons();refreshParts();});
+ partBtns['extras:'+p.id]=b;document.getElementById('extras').appendChild(b);}
+function markButtons(){
+ for(const[id,b]of Object.entries(modelBtns))b.classList.toggle('on',state.model===id);
+ for(const[name,b]of Object.entries(paintBtns))
+   b.classList.toggle('on',(PAINTS.find(p=>p[0]===name)[1]||null)===(state.paint||null));
+ for(const[key,b]of Object.entries(partBtns)){const[cat,id]=key.split(':');
+   b.classList.toggle('on',cat==='extras'?!!state[id]:state[cat]===id);}}
+markButtons();updateQuote();
+showModel(MODELS.some(m=>m.id===state.model)?state.model:'ours');
 
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera);});
+let last=performance.now();
+renderer.setAnimationLoop(now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;
+ tickPoints(dt);controls.update();renderer.render(scene,camera);});
 </script></body></html>
